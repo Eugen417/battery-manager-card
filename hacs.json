@@ -2,5 +2,7 @@
   "name": "Battery Manager Card",
   "content_type": "plugin",
   "filename": "battery-manager-card.js",
+  "homeassistant": "2026.9.0",
   "render_readme": true
 }
+

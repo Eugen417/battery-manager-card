@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="146" height="28" role="img" aria-label="HACS: CUSTOM">
+  <title>HACS: CUSTOM</title>
+  <g shape-rendering="crispEdges">
+    <rect width="60" height="28" fill="#555"/>
+    <rect x="60" width="86" height="28" fill="#FF9800"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="100">
+    <text transform="scale(.1)" x="300" y="175" textLength="360" fill="#fff">HACS</text>
+    <text transform="scale(.1)" x="1030" y="175" textLength="600" fill="#fff" font-weight="bold">CUSTOM</text>
+  </g>
+</svg>

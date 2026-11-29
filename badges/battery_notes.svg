@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="188" height="28" role="img" aria-label="BATTERY NOTES: V3.9+">
+  <title>BATTERY NOTES: V3.9+</title>
+  <g shape-rendering="crispEdges">
+    <rect width="124" height="28" fill="#555"/>
+    <rect x="124" width="64" height="28" fill="#10B981"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="100">
+    <text transform="scale(.1)" x="620" y="175" textLength="1000" fill="#fff">BATTERY NOTES</text>
+    <text transform="scale(.1)" x="1560" y="175" textLength="400" fill="#fff" font-weight="bold">V3.9+</text>
+  </g>
+</svg>

@@ -1,189 +1,117 @@
-# 🔋 Battery Manager Card
+# ⚡ Battery Manager Card `v2.0.0`
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge)](https://github.com/hacs/integration)
-[![GitHub Release](https://img.shields.io/github/v/release/Eugen417/battery-manager-card?style=for-the-badge)](https://github.com/Eugen417/battery-manager-card/releases)
+<p align="left">
+  <img src="badges/hacs.svg" alt="HACS: CUSTOM" height="28">
+  <img src="badges/release.svg" alt="RELEASE: V2.0.0" height="28">
+  <img src="badges/home_assistant.svg" alt="HOME ASSISTANT: 2026.9+" height="28">
+  <img src="badges/battery_notes.svg" alt="BATTERY NOTES: V3.9+" height="28">
+  <img src="badges/license.svg" alt="LICENSE: MIT" height="28">
+</p>
 
 [🇷🇺 Русский](#-русский) | [🇬🇧 English](#-english) | [🇩🇪 Deutsch](#-deutsch) | [🇪🇸 Español](#-español) | [🇫🇷 Français](#-français)
 
 ---
 
-<table>
-  <tr>
-    <td width="25%" align="center" valign="top">
-      <b>ОБЗОР и Настройки</b><br>
-      <img src="https://github.com/user-attachments/assets/71eba7de-4deb-4ac9-ac8d-37f987d50572" width="100%">
-    </td>
-    <td width="25%" align="center" valign="top">
-      <b>Вкладка «РАСХОД»</b><br>
-      <img src="https://github.com/user-attachments/assets/8ed35463-60ef-4df3-b304-6b4f504b4927" width="100%">
-    </td>
-    <td width="25%" align="center" valign="top">
-      <b>Вкладка «ТИП»</b><br>
-      <img src="https://github.com/user-attachments/assets/6cab7036-9657-4215-9590-68fc26198a73" width="100%">
-    </td>
-    <td width="25%" align="center" valign="top">
-      <b>Вкладка «ВНИМАНИЕ»</b><br>
-      <img src="https://github.com/user-attachments/assets/2996abfd-160b-4f76-bea5-dd14f1d8debc" width="100%">
-    </td>
-  </tr>
-</table>
-
----
-
 ## 🇷🇺 Русский
 
-Современная и интерактивная карточка для Home Assistant, работающая в связке с интеграцией **[HA-Battery-Notes](https://github.com/andrew-codechimp/HA-Battery-Notes)**. Дизайн выполнен в минималистичном стиле с надежной Flexbox-версткой и защитой от чужих стилей (Shadow DOM).
+Премиальный компактный комбайн мониторинга и прогнозирования элементов питания для **Home Assistant 2026.9+**, созданный в пару к интеграции **[HA-Battery-Notes v3.9+](https://github.com/andrew-codechimp/HA-Battery-Notes)** (с автоматической поддержкой и стандартных сенсоров `device_class: battery`).
 
-### ✨ Возможности
-* 🖥️ **Визуальный редактор (UI)**: Никакого YAML! Просто добавьте карточку и настройте все параметры в удобном интерфейсе.
-* 🔍 **Поиск и автоопределение**: Карточка автоматически выводит информацию обо всех устройствах с классом `battery`. Встроенная строка поиска мгновенно фильтрует список по имени устройства, Entity ID, типу батарейки или **названию комнаты (Area)**. Имеется удобная кнопка быстрой очистки (X).
-* 📑 **Вкладки (Управление дашбордами)**:
-  * **ОБЗОР:** Полный список всех элементов питания с указанием уровня заряда и комнаты.
-  * **ВНИМАНИЕ:** Фильтр проблемных устройств (разряжены, нет связи, давно не обновлялись).
-  * **ТИП:** Инвентаризация — показывает, сколько и каких батареек используется в доме, формирует список покупок и устройств на зарядку.
-  * **РАСХОД:** Аналитика скорости разряда (% в день) на основе даты последней замены.
-  * **ОБСЛУЖИВАНИЕ:** Кнопки для мгновенного обновления даты замены/зарядки прямо из интерфейса карточки (в 1 клик).
-* ⚡ **Статус зарядки**: Отображение анимированного индикатора (+) для устройств, находящихся в процессе зарядки.
-* ⏳ **Зависшие датчики**: Отображение устройств, которые отвалились от сети или давно не присылали данные.
-* 🔠 **Кастомизация**: Возможность изменить размер шрифтов под ваш дашборд.
+В комплект одного JS-модуля входят:
+1. **`custom:battery-manager-card`** — основная карточка с интерактивным энергетическим HUD, свёрнутыми по умолчанию аккордеонами списков и прогнозом замен (ETA).
+2. **`custom:battery-manager-badge`** — компактная капсула-бейдж (`32 px`) для шапки дашборда.
+
+### ✨ Ключевые возможности `v2.0.0`
+* 🪗 **Двухуровневая компактность (Origami Architecture)**:
+  * **Мидл HUD (`middle`, по умолчанию):** показывает компактную шапку, живое интерактивное кольцо здоровья парка и 3 мини-плитки сводки, а **все списки устройств по комнатам/статусам/типам свёрнуты в аккордеоны**.
+  * **Капсула (`compact`):** вся карточка сложена в одну тонкую строку (`1 row`) с живым орбом заряда и сводкой; раскрывается по клику.
+  * **Умный режим (`smart`):** карточка сложена в узкую капсулу, пока всё в норме, и автоматически раскрывает HUD при разряде или скорой замене (`≤ 7 дн.`).
+* 🔮 **Движок прогнозирования батарей (ETA Forecast)**:
+  * Расчёт реальной скорости разряда (`%/дн.`), остатка дней до порога замены (`~14 дн.`) и расчётной даты замены на базе `battery_last_replaced`, а при отсутствии истории — деликатная базовая оценка по химии элемента (`≈`).
+  * Вкладка **«Прогноз»** формирует таймлайн ближайших замен (`до 7 дн.`, `8–30 дн.`, `> 30 дн.`) и **30-дневный прогноз закупок**.
+* 🎨 **4 авторских стиля поверхности (включая полноценную Светлую тему)**:
+  * **`Adaptive Prism` («Хамелеон»):** автоматически переключает светлую или тёмную палитру вслед за темой Home Assistant.
+  * **`Pearl Quartz` («Белый кварц»):** фирменная воздушная светлая тема с высокой контрастностью текста и индикаторов.
+  * **`Obsidian Pulse` («Обсидиановый импульс»):** глубокое тёмное матовое стекло с живым энергетическим свечением фона.
+  * **`Titanium Silk` («Шёлковый титан»):** спокойная матовая поверхность без `backdrop-filter` (идеально для настенных панелей).
+* 🧬 **Живые интерактивные SVG-ячейки (Zero external assets)**:
+  * Автоматическое распознавание реального форм-фактора (`CR2032` таблетка, `AA/AAA` цилиндр, `9V Крона`, `18650 / Li-Ion`, встроенный АКБ) с переливающимся жидким уровнем заряда и ионными пузырьками при зарядке.
+  * Клик по сегментам кольца здоровья или плиткам вкладки **«Склад»** мгновенно фильтрует устройства, а список покупок копируется в буфер обмена в 1 клик.
+* 🛡️ **Паспорт ячейки и безопасная отметка замены**:
+  * Клик по строке открывает график `hass-more-info` (включая оффлайн/зависшие датчики).
+  * Встроенный паспорт ячейки показывает заметку `note`, дату замены и двухшаговую кнопку обновления даты (`↻` → `Подтвердить ✓`) с защитой от случайного нажатия.
+* 📐 **Секции HA (`Sections`) и `getConfigForm()`**: свободный ресайз от `3` до `12` колонок и нативный визуальный редактор без YAML (6 языков: `RU`, `EN`, `DE`, `ES`, `FR`, `UK`).
 
 ### 🛠 Установка
-**Вариант 1: HACS (Рекомендуется)**
-1. **HACS** -> Три точки -> **Пользовательские репозитории**.
-2. Ссылка: `https://github.com/Eugen417/battery-manager-card`, категория **Lovelace** (Панель).
-3. Установите карточку.
-4. ⚠️ **ВАЖНО:** Очистите кэш браузера (Ctrl+F5) или кэш фронтенда в мобильном приложении!
-
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Eugen417&repository=battery-manager-card&category=plugin)
-
-**Вариант 2: Вручную**
-1. Скопируйте файл `battery-manager-card.js` в `/config/www/battery_manager_card/`.
-2. Добавьте ресурс в настройках: **Настройки -> Панели управления -> Ресурсы**: `/local/battery_manager_card/battery-manager-card.js?v=1.3.5` (Модуль JavaScript).
+1. Установите через **HACS** (Пользовательский репозиторий категории **Dashboard / Lovelace**) либо скопируйте `battery-manager-card.js` в `/config/www/battery-manager-card/`.
+2. При ручной установке добавьте ресурс `/local/battery-manager-card/battery-manager-card.js?v=2.0.0` (`Модуль JavaScript`) и обновите кэш браузера.
 
 ---
 
 ## 🇬🇧 English
 
-Modern and interactive custom card for Home Assistant, designed for **[HA-Battery-Notes](https://github.com/andrew-codechimp/HA-Battery-Notes)**. Features a minimalist design using robust Flexbox and Shadow DOM isolation.
+Next-generation compact battery monitoring & predictive maintenance suite for **Home Assistant 2026.9+**, built for **[HA-Battery-Notes v3.9+](https://github.com/andrew-codechimp/HA-Battery-Notes)** (while seamlessly supporting native `device_class: battery` sensors with automatic `source_entity_id` deduplication).
 
-### ✨ Features
-* 🖥️ **Full Visual Editor (UI)**: No YAML required! Simply add the card and configure everything directly in the UI.
-* 🔍 **Search & Auto-discovery**: Automatically displays all devices with the `battery` class. The built-in search bar instantly filters devices by Name, Entity ID, Battery Type, or **Area (Room) name**. Includes a quick-clear (X) button.
-* 📑 **Interactive Tabs (Dashboards)**:
-  * **OVERVIEW:** A complete list of all devices, showing battery levels and assigned areas.
-  * **ATTENTION:** Highlights problematic devices (low battery, offline, or stale data).
-  * **TYPE:** Inventory tracking — shows total batteries by type and generates a shopping/recharge list.
-  * **DRAIN:** Analytics showing battery drain rate (% per day) based on replacement dates.
-  * **MAINTENANCE:** 1-click buttons to quickly update replacement/charging dates directly from the card.
-* ⚡ **Charging Status**: Displays an animated (+) indicator for devices currently being charged.
-* ⏳ **Stale Devices**: Displays devices that have gone offline or haven't reported data in a while.
-* 🔠 **Customizable Fonts**: Change font sizes to fit your dashboard perfectly.
+Registers two Lovelace elements in a single zero-dependency module:
+1. **`custom:battery-manager-card`** — Interactive Energy HUD with collapsed-by-default Origami list accordions & ETA forecasts.
+2. **`custom:battery-manager-badge`** — Compact `32 px` header pill badge.
 
-### 🛠 Installation
-**Option 1: HACS (Recommended)**
-1. **HACS** -> Three dots -> **Custom repositories**.
-2. URL: `https://github.com/Eugen417/battery-manager-card`, Category: **Lovelace** (Dashboard).
-3. Install the card.
-4. ⚠️ **IMPORTANT:** Clear your browser cache (Ctrl+F5) or frontend cache in the companion app!
+### ✨ Highlights in `v2.0.0`
+* 🪗 **Origami Multi-Density Modes (`compact` / `middle` / `smart` / `expanded`)**: Defaults to **Middle HUD** with all room/status/type list accordions neatly collapsed until tapped, or folds completely into a 1-row capsule strip.
+* 🔮 **Predictive Battery Runway (ETA Engine)**: Calculates daily drain rate, remaining days to threshold, predicted replacement dates, and a **30-day shopping forecast** (using replacement history or optional chemistry baseline).
+* 🎨 **4 Signature Surface Presets**: **`Adaptive Prism`** (auto Light/Dark), **`Pearl Quartz`** (dedicated crisp Light theme), **`Obsidian Pulse`** (deep dark glass), and **`Titanium Silk`** (zero-blur matte for wall tablets).
+* 🧬 **Live Interactive Vector Cells**: True-to-life animated SVG silhouettes (`CR2032` coin, `AA/AAA` cylinder, `9V` snap pack, `18650/Li-Ion`, built-in pack) with liquid wave fill, charging bubbles, interactive donut ring filtering, 1-click clipboard shopping list, and safe 2-tap `set_battery_replaced` confirmation.
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Eugen417&repository=battery-manager-card&category=plugin)
+### 🧩 YAML Examples
 
-**Option 2: Manual**
-1. Copy the `battery-manager-card.js` file to `/config/www/battery_manager_card/`.
-2. Add the resource in Settings -> Dashboards -> Resources: `/local/battery_manager_card/battery-manager-card.js?v=1.3.5` (JavaScript Module).
+```yaml
+# Default Middle HUD (lists collapsed by default, auto Light/Dark)
+type: custom:battery-manager-card
+theme_preset: prism_auto
+display_mode: middle
+lists_collapsed: true
+group_by: area
+
+# Crisp Light Theme ("Pearl Quartz") in 1-Row Capsule Mode
+type: custom:battery-manager-card
+theme_preset: pearl_quartz
+display_mode: compact
+
+# Header Pill Badge
+type: custom:battery-manager-badge
+badge_mode: smart
+theme_preset: prism_auto
+```
 
 ---
 
 ## 🇩🇪 Deutsch
 
-Moderne, interaktive benutzerdefinierte Karte für Home Assistant, optimiert für **[HA-Battery-Notes](https://github.com/andrew-codechimp/HA-Battery-Notes)**. Minimalistisches Design mit robustem Flexbox und Shadow DOM-Isolierung.
+Kompakte Energie- und Prognose-Suite für **Home Assistant 2026.9+**, optimiert für **[HA-Battery-Notes v3.9+](https://github.com/andrew-codechimp/HA-Battery-Notes)** sowie native `battery`-Sensoren.
 
-### ✨ Funktionen
-* 🖥️ **Visueller Editor (UI)**: Kein YAML nötig! Alles direkt über die Benutzeroberfläche konfigurieren.
-* 🔍 **Suche & Auto-Discovery**: Zeigt automatisch alle Geräte mit der Klasse `battery` an. Die Suchleiste filtert Geräte sofort nach Name, Entitäts-ID, Batterietyp oder **Raumnamen (Area)**. Inklusive Schnelllöschtaste (X).
-* 📑 **Interaktive Tabs (Dashboards)**:
-  * **ÜBERSICHT:** Liste aller Geräte mit Ladestand und Raumangabe.
-  * **ACHTUNG:** Hebt problematische Geräte hervor (niedriger Ladestand, offline oder keine aktuellen Daten).
-  * **TYP:** Bestandsaufnahme — zeigt Batterien nach Typ und erstellt eine Einkaufs-/Ladeliste.
-  * **VERBRAUCH:** Analyse der Entladegeschwindigkeit (% pro Tag).
-  * **WARTUNG:** 1-Klick-Buttons zum schnellen Aktualisieren der Wechsel-/Ladedaten direkt in der Karte.
-* ⚡ **Ladestatus**: Zeigt einen animierten (+)-Indikator für Geräte an, die gerade geladen werden.
-* ⏳ **Inaktive Geräte**: Zeigt Geräte an, die offline sind oder sich lange nicht gemeldet haben.
-* 🔠 **Anpassbare Schriftarten**: Ändern Sie die Schriftgrößen für Ihr Dashboard.
-
-### 🛠 Installation
-**Option 1: HACS (Empfohlen)**
-1. **HACS** -> Drei Punkte -> **Benutzerdefinierte Repositories**.
-2. URL: `https://github.com/Eugen417/battery-manager-card`, Kategorie: **Lovelace** (Dashboard).
-3. Installieren.
-4. ⚠️ **WICHTIG:** Leeren Sie Ihren Browser-Cache (Strg+F5)!
-
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Eugen417&repository=battery-manager-card&category=plugin)
-
-**Option 2: Manuell**
-1. Kopieren Sie `battery-manager-card.js` nach `/config/www/battery_manager_card/`.
-2. Ressource hinzufügen unter Einstellungen -> Dashboards -> Ressourcen: `/local/battery_manager_card/battery-manager-card.js?v=1.3.5` (JavaScript Modul).
+* **Origami-Kompaktmodi**: **Middle HUD** (Zusammenfassung + standardmäßig eingeklappte Raum-/Status-Akkordeons), **Kapsel-Leiste** (1 Zeile) und **Smart Origami**.
+* **ETA-Wechselprognose**: Berechnet täglichen Verbrauch (`%/T`), verbleibende Tage bis zum Schwellenwert und eine **30-Tage-Einkaufsprognose**.
+* **4 Oberflächen-Designs**: **`Adaptive Prism`** (Auto Hell/Dunkel), **`Pearl Quartz`** (Helles Quarz-Design), **`Obsidian Pulse`** (Dunkles Milchglas) und **`Titanium Silk`** (Matt ohne Blur).
+* **Animierte SVG-Zellen & Header-Badge**: Realistische Vektor-Formate (`CR2032`, `AA/AAA`, `9V`, `18650`), Kopieren der Einkaufsliste und `custom:battery-manager-badge`.
 
 ---
 
 ## 🇪🇸 Español
 
-Tarjeta interactiva moderna para Home Assistant, diseñada para **[HA-Battery-Notes](https://github.com/andrew-codechimp/HA-Battery-Notes)**. Diseño minimalista usando Flexbox robusto y aislamiento Shadow DOM.
+Suite compacta de monitoreo y pronóstico energético para **Home Assistant 2026.9+**, diseñada para **[HA-Battery-Notes v3.9+](https://github.com/andrew-codechimp/HA-Battery-Notes)** y sensores `battery` estándar.
 
-### ✨ Características
-* 🖥️ **Editor Visual (UI)**: ¡Sin necesidad de YAML! Configure todo directamente en la interfaz.
-* 🔍 **Búsqueda y Auto-descubrimiento**: Muestra automáticamente todos los dispositivos con la clase `battery`. La barra de búsqueda filtra instantáneamente por Nombre, ID de entidad, Tipo de batería o **Nombre del Área (Habitación)**. Incluye botón de borrado rápido (X).
-* 📑 **Pestañas Interactivas (Paneles)**:
-  * **RESUMEN:** Lista completa de dispositivos, mostrando niveles de batería y áreas asignadas.
-  * **ATENCIÓN:** Destaca dispositivos problemáticos (batería baja, sin conexión o datos obsoletos).
-  * **TIPO:** Inventario: muestra el total de baterías por tipo y genera una lista de compras/recargas.
-  * **DESCARGA:** Análisis del consumo diario (% por día).
-  * **MANTENIMIENTO:** Botones de 1 clic para actualizar rápidamente las fechas de cambio/carga directamente en la tarjeta.
-* ⚡ **Estado de carga**: Muestra un indicador animado (+) para los dispositivos que se están cargando actualmente.
-* ⏳ **Dispositivos inactivos**: Muestra dispositivos que se han desconectado o no han enviado datos en mucho tiempo.
-* 🔠 **Fuentes personalizables**: Cambie el tamaño de fuente para nombres y porcentajes.
-
-### 🛠 Instalación
-**Opción 1: HACS (Recomendado)**
-1. **HACS** -> Tres puntos -> **Repositorios personalizados**.
-2. URL: `https://github.com/Eugen417/battery-manager-card`, Categoría: **Lovelace** (Panel).
-3. Instalar.
-4. ⚠️ **IMPORTANTE:** ¡Limpie la caché de su navegador (Ctrl+F5)!
-
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Eugen417&repository=battery-manager-card&category=plugin)
-
-**Opción 2: Manual**
-1. Copie `battery-manager-card.js` a `/config/www/battery_manager_card/`.
-2. Añada el recurso en Ajustes -> Paneles -> Recursos: `/local/battery_manager_card/battery-manager-card.js?v=1.3.5` (Módulo JavaScript).
+* **Modos Origami (`middle`, `compact`, `smart`)**: Listas agrupadas por áreas, estado o tipo **plegadas por defecto**.
+* **Motor de pronóstico ETA**: Estima los días restantes, la fecha de reemplazo y la lista de compras a 30 días.
+* **4 estilos exclusivos**: **`Adaptive Prism`** (Auto Claro/Oscuro), **`Pearl Quartz`** (Tema Claro), **`Obsidian Pulse`** (Cristal Oscuro) y **`Titanium Silk`** (Mate).
+* **Celdas SVG interactivas e insignia superior**: Formatos `CR2032`, `AA/AAA`, `9V`, `18650` animados y `custom:battery-manager-badge`.
 
 ---
 
 ## 🇫🇷 Français
 
-Carte interactive moderne pour Home Assistant, conçue pour **[HA-Battery-Notes](https://github.com/andrew-codechimp/HA-Battery-Notes)**. Design minimaliste avec Flexbox robuste et isolation Shadow DOM.
+Suite compacte de suivi et de prévision des batteries pour **Home Assistant 2026.9+**, conçue pour **[HA-Battery-Notes v3.9+](https://github.com/andrew-codechimp/HA-Battery-Notes)** et les capteurs `battery` natifs.
 
-### ✨ Fonctionnalités
-* 🖥️ **Éditeur Visuel (UI)**: Pas de YAML requis ! Configurez tout directement dans l'interface.
-* 🔍 **Recherche et Détection automatique**: Affiche automatiquement tous les appareils avec la classe `battery`. La barre de recherche filtre instantanément par Nom, ID d'entité, Type de pile ou **Nom de la pièce (Area)**. Inclut un bouton d'effacement rapide (X).
-* 📑 **Onglets Interactifs (Tableaux de bord)**:
-  * **APERÇU:** Liste complète des appareils avec niveau de batterie et pièce attribuée.
-  * **ATTENTION:** Met en évidence les appareils problématiques (batterie faible, hors ligne ou données obsolètes).
-  * **TYPE:** Inventaire — affiche le total par type et génère une liste d'achats/recharges.
-  * **DÉCHARGE:** Analyse du taux de décharge (% par jour).
-  * **ENTRETIEN:** Boutons en 1 clic pour mettre à jour rapidement les dates de remplacement/charge directement depuis la carte.
-* ⚡ **État de charge**: Affiche un indicateur animé (+) pour les appareils en cours de charge.
-* ⏳ **Appareils inactifs**: Affiche les appareils hors ligne ou qui n'ont pas envoyé de données depuis longtemps.
-* 🔠 **Polices personnalisables**: Modifiez la taille du texte pour l'adapter à votre tableau de bord.
+* **Compacité Origami (`middle`, `compact`, `smart`)** : HUD interactif avec accordéons de pièces/types **repliés par défaut**.
+* **Prévision ETA** : Calcule le taux de décharge quotidien, l'autonomie restante et les achats à prévoir sous 30 jours.
+* **4 styles exclusifs** : **`Adaptive Prism`** (Auto Clair/Sombre), **`Pearl Quartz`** (Thème Clair), **`Obsidian Pulse`** (Verre Sombre) et **`Titanium Silk`** (Mat sans flou).
+* **Cellules SVG vivantes & Badge** : Silhouettes `CR2032`, `AA/AAA`, `9V`, `18650` animées et `custom:battery-manager-badge`.
 
-### 🛠 Installation
-**Option 1: HACS (Recommandé)**
-1. **HACS** -> Trois points -> **Dépôts personnalisés**.
-2. URL: `https://github.com/Eugen417/battery-manager-card`, Catégorie: **Lovelace** (Tableau de bord).
-3. Installer.
-4. ⚠️ **IMPORTANT:** Videz le cache de votre navigateur (Ctrl+F5) !
-
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Eugen417&repository=battery-manager-card&category=plugin)
-
-**Option 2: Manuel**
-1. Copiez `battery-manager-card.js` dans `/config/www/battery_manager_card/`.
-2. Ajoutez la ressource dans Paramètres -> Tableaux de bord -> Ressources: `/local/battery_manager_card/battery-manager-card.js?v=1.3.5` (Module JavaScript).
