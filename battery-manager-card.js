@@ -1,12 +1,12 @@
 /**
- * Battery Manager Card & Header Badge — v2.0.2 (HA 2026.9+ Edition)
+ * Battery Manager Card & Header Badge — v2.0.3 (HA 2026.9+ Edition)
  *
  * Registers:
  *   1. custom:battery-manager-card   (Origami HUD, Collapsible Lists, ETA Forecast & Live SVG Cells)
  *   2. custom:battery-manager-badge  (Compact Header Pill Badge)
  */
 
-const CARD_VERSION = "2.0.2";
+const CARD_VERSION = "2.0.3";
 
 console.info(
   `%c ⚡ BATTERY-MANAGER-SUITE %c v${CARD_VERSION} `,
@@ -96,6 +96,7 @@ const I18N = {
     toast_replace_err: "Не удалось вызвать сервис Battery Notes",
     never_replaced: "Не указана",
     stale_ago: "{0} дн. назад",
+    sleep_cached: "💤 в сне",
     ed_title: "Свой заголовок карточки (необязательно)",
     ed_theme: "Фирменный стиль оформления",
     ed_theme_prism: "Хамелеон — Адаптивная призма (Авто Светлая / Тёмная)",
@@ -113,6 +114,7 @@ const I18N = {
     ed_threshold: "Порог замены батареек (%)",
     ed_charge_threshold: "Порог зарядки аккумуляторов (%)",
     ed_warning_threshold: "Порог предупреждения «Скоро» (%)",
+    ed_offline_grace_hours: "Игнорировать кратковременный сон / оффлайн (часов, 0 = сразу во Внимание)",
     ed_stale_days: "Дней без отчёта до статуса «Завис» (0 = выкл)",
     ed_chem_estimate: "Оценочный прогноз по химии, если нет даты замены",
     ed_ambient_pulse: "Живое энергетическое свечение фона",
@@ -204,6 +206,7 @@ const I18N = {
     toast_replace_err: "Failed to call Battery Notes service",
     never_replaced: "Not recorded",
     stale_ago: "{0} d. ago",
+    sleep_cached: "💤 sleeping",
     ed_title: "Custom card title (optional)",
     ed_theme: "Signature surface style",
     ed_theme_prism: "Adaptive Prism — Auto Light / Dark",
@@ -221,6 +224,7 @@ const I18N = {
     ed_threshold: "Disposable battery low threshold (%)",
     ed_charge_threshold: "Rechargeable battery low threshold (%)",
     ed_warning_threshold: "Replace-soon warning threshold (%)",
+    ed_offline_grace_hours: "Ignore brief sleep / offline before alert (hours, 0 = immediate)",
     ed_stale_days: "Days without report before Stale (0 = off)",
     ed_chem_estimate: "Use chemistry baseline estimate when history is missing",
     ed_ambient_pulse: "Enable subtle ambient energy glow",
@@ -312,6 +316,7 @@ const I18N = {
     toast_replace_err: "Battery-Notes-Dienst konnte nicht aufgerufen werden",
     never_replaced: "Nicht erfasst",
     stale_ago: "vor {0} T.",
+    sleep_cached: "💤 Ruhemodus",
     ed_title: "Eigener Kartentitel (optional)",
     ed_theme: "Oberflächen-Design",
     ed_theme_prism: "Adaptive Prism — Auto Hell / Dunkel",
@@ -329,6 +334,7 @@ const I18N = {
     ed_threshold: "Schwellenwert Batterien (%)",
     ed_charge_threshold: "Schwellenwert Akkus (%)",
     ed_warning_threshold: "Vorwarnung „Bald wechseln“ (%)",
+    ed_offline_grace_hours: "Kurzen Ruhemodus / Offline ignorieren (Stunden, 0 = sofort Warnung)",
     ed_stale_days: "Tage ohne Meldung bis Inaktiv (0 = aus)",
     ed_chem_estimate: "Chemie-Schätzung nutzen, wenn Wechseldatum fehlt",
     ed_ambient_pulse: "Dezentes Energie-Hintergrundleuchten",
@@ -420,6 +426,7 @@ const I18N = {
     toast_replace_err: "Error al llamar al servicio Battery Notes",
     never_replaced: "Sin registro",
     stale_ago: "hace {0} d.",
+    sleep_cached: "💤 en reposo",
     ed_title: "Título personalizado (opcional)",
     ed_theme: "Estilo de superficie",
     ed_theme_prism: "Adaptive Prism — Auto Claro / Oscuro",
@@ -437,6 +444,7 @@ const I18N = {
     ed_threshold: "Umbral pilas desechables (%)",
     ed_charge_threshold: "Umbral baterías recargables (%)",
     ed_warning_threshold: "Umbral de aviso previo (%)",
+    ed_offline_grace_hours: "Ignorar reposo / desconexión breve (horas, 0 = alerta inmediata)",
     ed_stale_days: "Días sin reporte para inactivo (0 = off)",
     ed_chem_estimate: "Usar estimación química si falta fecha de cambio",
     ed_ambient_pulse: "Brillo ambiental de energía en vivo",
@@ -528,6 +536,7 @@ const I18N = {
     toast_replace_err: "Impossible d'appeler le service Battery Notes",
     never_replaced: "Non renseignée",
     stale_ago: "il y a {0} j.",
+    sleep_cached: "💤 en veille",
     ed_title: "Titre personnalisé (optionnel)",
     ed_theme: "Style de surface",
     ed_theme_prism: "Adaptive Prism — Auto Clair / Sombre",
@@ -545,6 +554,7 @@ const I18N = {
     ed_threshold: "Seuil piles jetables (%)",
     ed_charge_threshold: "Seuil batteries rechargeables (%)",
     ed_warning_threshold: "Seuil d'alerte préventive (%)",
+    ed_offline_grace_hours: "Ignorer la veille / hors-ligne bref (heures, 0 = alerte immédiate)",
     ed_stale_days: "Jours sans rapport avant inactivité (0 = off)",
     ed_chem_estimate: "Utiliser l'estimation chimique sans historique",
     ed_ambient_pulse: "Halo énergétique ambiant",
@@ -764,46 +774,224 @@ function cleanDeviceName(rawName, deviceNameAttr) {
   return "";
 }
 
+const SLEEP_CACHE_STORAGE_KEY = "bm_card_last_known_v2";
+const LAST_KNOWN_CACHE = new Map();
+let sleepCacheLoaded = false;
+
+function loadSleepCache() {
+  if (sleepCacheLoaded) return;
+  sleepCacheLoaded = true;
+  try {
+    if (typeof localStorage === "undefined") return;
+    const raw = localStorage.getItem(SLEEP_CACHE_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === "object") {
+      for (const [eid, entry] of Object.entries(parsed)) {
+        if (Array.isArray(entry) && typeof entry[0] === "number" && !isNaN(entry[0])) {
+          LAST_KNOWN_CACHE.set(eid, {
+            level: entry[0],
+            ts: Number(entry[1]) || 0,
+            rep: typeof entry[2] === "string" ? entry[2] : ""
+          });
+        }
+      }
+    }
+  } catch (_e) {
+    // ignore storage restrictions in private/webview contexts
+  }
+}
+
+function persistSleepCache(activeEntityIds) {
+  try {
+    if (typeof localStorage === "undefined") return;
+    const out = {};
+    for (const [eid, val] of LAST_KNOWN_CACHE.entries()) {
+      if (activeEntityIds && !activeEntityIds.has(eid)) {
+        LAST_KNOWN_CACHE.delete(eid);
+        continue;
+      }
+      out[eid] = [val.level, val.ts, val.rep || ""];
+    }
+    localStorage.setItem(SLEEP_CACHE_STORAGE_KEY, JSON.stringify(out));
+  } catch (_e) {
+    // ignore storage quota / privacy errors
+  }
+}
+
+function extractBnBaseSlug(entityId) {
+  return String(entityId || "")
+    .replace(/^(sensor|binary_sensor|button)\./, "")
+    .replace(/_battery_(plus_low|plus|type|last_replaced|replaced)(_\d+)?$/, "$2");
+}
+
 function collectBatteriesTelemetry(hass, config, lang) {
   if (!hass?.states) {
     return finalizeTelemetrySummary([], 0, 0);
   }
+  loadSleepCache();
+
   const statesList = Object.values(hass.states);
+  const hasRegistry = Boolean(hass.entities && Object.keys(hass.entities).length > 0);
   const nowMs = Date.now();
   const staleLimit = Number(config.stale_days) > 0 ? Number(config.stale_days) : 0;
+  const graceRaw = Number(config.offline_grace_hours);
+  const graceHours = !isNaN(graceRaw) && graceRaw >= 0 ? graceRaw : 3;
   const dispThr = Number(config.threshold ?? 20);
   const chgThr = Number(config.charge_threshold ?? 15);
   const warnThr = Number(config.warning_threshold ?? 35);
 
+  const satBySlug = new Map();
+  const satByDevice = new Map();
+
+  const mergeSatellite = (map, key, patch) => {
+    if (!key) return;
+    const prev = map.get(key) || {};
+    map.set(key, {
+      battery_type: patch.battery_type || prev.battery_type || "",
+      battery_quantity: patch.battery_quantity ?? prev.battery_quantity,
+      battery_type_and_quantity: patch.battery_type_and_quantity || prev.battery_type_and_quantity || "",
+      battery_last_replaced: patch.battery_last_replaced || prev.battery_last_replaced || null,
+      battery_last_reported: patch.battery_last_reported || prev.battery_last_reported || null,
+      battery_last_reported_level: patch.battery_last_reported_level ?? prev.battery_last_reported_level,
+      device_name: patch.device_name || prev.device_name || "",
+      note: patch.note || prev.note || ""
+    });
+  };
+
+  for (const st of statesList) {
+    if (!st?.entity_id) continue;
+    const eid = st.entity_id;
+    const attrs = st.attributes || {};
+    const entReg = hass.entities?.[eid];
+    if (entReg?.disabled_by || entReg?.hidden_by) continue;
+
+    const isBnPlatform = hasRegistry
+      ? entReg?.platform === "battery_notes"
+      : attrs.battery_type !== undefined ||
+        attrs.battery_type_and_quantity !== undefined ||
+        /_battery_(plus_low|plus|type|last_replaced)(_\d+)?$/.test(eid);
+
+    if (!isBnPlatform) continue;
+
+    const slug = extractBnBaseSlug(eid);
+    const devId = attrs.device_id || entReg?.device_id || "";
+    const isValidState = st.state && st.state !== "unknown" && st.state !== "unavailable";
+
+    const patch = {
+      battery_type: attrs.battery_type,
+      battery_quantity: attrs.battery_quantity,
+      battery_type_and_quantity: attrs.battery_type_and_quantity,
+      battery_last_replaced: attrs.battery_last_replaced,
+      battery_last_reported: attrs.battery_last_reported,
+      battery_last_reported_level: attrs.battery_last_reported_level,
+      device_name: attrs.device_name,
+      note: attrs.note
+    };
+
+    if (/_battery_type(_\d+)?$/.test(eid) && isValidState && !patch.battery_type_and_quantity) {
+      patch.battery_type_and_quantity = st.state;
+      if (!patch.battery_type) {
+        patch.battery_type = st.state.replace(/^\d+\s*[×x]\s*/i, "").trim();
+      }
+    }
+    if (/_battery_last_replaced(_\d+)?$/.test(eid) && isValidState && !patch.battery_last_replaced) {
+      patch.battery_last_replaced = st.state;
+    }
+
+    mergeSatellite(satBySlug, slug, patch);
+    mergeSatellite(satByDevice, devId, patch);
+  }
+
   const items = [];
+  const activeBnEntityIds = new Set();
+  let cacheDirty = false;
   let levelSum = 0;
   let levelCnt = 0;
 
   for (const state of statesList) {
     if (!state?.entity_id?.startsWith("sensor.")) continue;
+    const eid = state.entity_id;
     const attrs = state.attributes || {};
     if (attrs.device_class !== "battery") continue;
-    if (attrs.battery_type === undefined && attrs.battery_type_and_quantity === undefined) continue;
 
-    const entReg = hass.entities?.[state.entity_id];
+    const entReg = hass.entities?.[eid];
     if (entReg?.disabled_by || entReg?.hidden_by) continue;
-    if (entReg?.platform && entReg.platform !== "battery_notes") continue;
 
-    const isAvailable = state.state !== "unknown" && state.state !== "unavailable" && state.state !== "";
-    const parsed = isAvailable ? parseFloat(state.state) : NaN;
-    const level = !isNaN(parsed) ? Math.max(0, Math.min(100, parsed)) : NaN;
-    const realAvailable = isAvailable && !isNaN(level);
+    const slug = extractBnBaseSlug(eid);
+    const isBnSensor = entReg?.platform
+      ? entReg.platform === "battery_notes"
+      : !hasRegistry &&
+        (attrs.battery_type !== undefined ||
+          attrs.battery_type_and_quantity !== undefined ||
+          /_battery_plus(_\d+)?$/.test(eid) ||
+          satBySlug.has(slug));
 
-    const origType = String(attrs.battery_type || "").trim();
-    const qty = Math.max(1, parseInt(attrs.battery_quantity, 10) || 1);
+    if (!isBnSensor) continue;
+    activeBnEntityIds.add(eid);
+
+    const deviceId = attrs.device_id || entReg?.device_id || "";
+    const sat = satBySlug.get(slug) || (deviceId ? satByDevice.get(deviceId) : null) || {};
+
+    const rawAvailable = state.state !== "unknown" && state.state !== "unavailable" && state.state !== "";
+    const parsed = rawAvailable ? parseFloat(state.state) : NaN;
+    const liveLevel = !isNaN(parsed) ? Math.max(0, Math.min(100, parsed)) : NaN;
+    const hasLiveLevel = rawAvailable && !isNaN(liveLevel);
+
+    const bnReportedRaw = attrs.battery_last_reported || sat.battery_last_reported || null;
+
+    let isSleeping = false;
+    let level = liveLevel;
+    let realAvailable = hasLiveLevel;
+
+    if (hasLiveLevel) {
+      const rounded = Math.round(liveLevel * 10) / 10;
+      const prevCache = LAST_KNOWN_CACHE.get(eid);
+      if (!prevCache || prevCache.level !== rounded) {
+        LAST_KNOWN_CACHE.set(eid, {
+          level: rounded,
+          ts: nowMs,
+          rep: bnReportedRaw || state.last_updated || ""
+        });
+        cacheDirty = true;
+      }
+    } else if (graceHours > 0) {
+      const cached = LAST_KNOWN_CACHE.get(eid);
+      const changedMs = state.last_changed ? new Date(state.last_changed).getTime() : NaN;
+      const repMs = bnReportedRaw ? new Date(bnReportedRaw).getTime() : NaN;
+      const refMs = !isNaN(changedMs)
+        ? changedMs
+        : cached?.ts
+          ? cached.ts
+          : !isNaN(repMs)
+            ? repMs
+            : NaN;
+      const offlineHours = !isNaN(refMs) ? Math.max(0, (nowMs - refMs) / 3600000) : Infinity;
+
+      if (offlineHours < graceHours) {
+        isSleeping = true;
+        const satReportedLvl = parseFloat(attrs.battery_last_reported_level ?? sat.battery_last_reported_level);
+        if (!isNaN(satReportedLvl)) {
+          level = Math.max(0, Math.min(100, satReportedLvl));
+          realAvailable = true;
+        } else if (cached && typeof cached.level === "number" && !isNaN(cached.level)) {
+          level = cached.level;
+          realAvailable = true;
+        }
+      }
+    }
+
+    const origType = String(attrs.battery_type ?? sat.battery_type ?? "").trim();
+    const qty = Math.max(1, parseInt(attrs.battery_quantity ?? sat.battery_quantity, 10) || 1);
     const isRechargeable = /rechargeable|li-?ion|li-?po|lipo|nimh|18650|21700|14500|аккум/i.test(origType);
 
     const displayType = /^rechargeable$/i.test(origType)
       ? tr(lang, "rechargeable_type")
       : origType || tr(lang, "rechargeable_type");
 
-    let typeStr = attrs.battery_type_and_quantity
-      ? String(attrs.battery_type_and_quantity).replace(/\bRechargeable\b/gi, tr(lang, "rechargeable_type"))
+    const rawTypeAndQty = attrs.battery_type_and_quantity ?? sat.battery_type_and_quantity;
+    let typeStr = rawTypeAndQty
+      ? String(rawTypeAndQty).replace(/\bRechargeable\b/gi, tr(lang, "rechargeable_type"))
       : displayType;
     if (qty > 1 && !/[×x]/i.test(typeStr)) {
       typeStr = `${qty}× ${displayType}`;
@@ -815,10 +1003,10 @@ function collectBatteriesTelemetry(hass, config, lang) {
 
     const effectiveThreshold = isRechargeable ? chgThr : dispThr;
 
-    const lastReplacedRaw = attrs.battery_last_replaced || null;
+    const lastReplacedRaw = attrs.battery_last_replaced || sat.battery_last_replaced || null;
     const lastReplacedMs = lastReplacedRaw ? new Date(lastReplacedRaw).getTime() : null;
-    const bnReportedRaw = attrs.battery_last_reported || null;
-    const lastReportedRaw = bnReportedRaw || state.last_updated || null;
+    const cachedEntry = LAST_KNOWN_CACHE.get(eid);
+    const lastReportedRaw = bnReportedRaw || (hasLiveLevel ? state.last_updated : cachedEntry?.rep) || state.last_updated || null;
     const lastReportedMs = lastReportedRaw ? new Date(lastReportedRaw).getTime() : null;
 
     let daysSinceReport = 0;
@@ -828,7 +1016,6 @@ function collectBatteriesTelemetry(hass, config, lang) {
       if (staleLimit > 0 && daysSinceReport >= staleLimit) isStale = true;
     }
 
-    const deviceId = attrs.device_id || entReg?.device_id || "";
     let areaName = attrs.area_name ? String(attrs.area_name).trim() : "";
     if (!areaName && hass) {
       let areaId = entReg?.area_id || "";
@@ -840,18 +1027,19 @@ function collectBatteriesTelemetry(hass, config, lang) {
 
     const batteryLowAttr = attrs.battery_low === true;
     let status = "good";
-    if (!realAvailable || isStale) status = "offline";
-    else if (level <= effectiveThreshold || batteryLowAttr) status = "critical";
-    else if (level <= Math.max(effectiveThreshold + 5, warnThr)) status = "warning";
+    if ((!realAvailable && !isSleeping) || isStale) status = "offline";
+    else if (realAvailable && (level <= effectiveThreshold || batteryLowAttr)) status = "critical";
+    else if (realAvailable && level <= Math.max(effectiveThreshold + 5, warnThr)) status = "warning";
 
     const profile = detectCellProfile(origType, isRechargeable, true);
     const item = {
-      entity_id: state.entity_id,
+      entity_id: eid,
       source_entity_id: attrs.source_entity_id || "",
       device_id: deviceId,
-      name: cleanDeviceName(attrs.friendly_name || state.entity_id, attrs.device_name),
+      name: cleanDeviceName(attrs.friendly_name || eid, attrs.device_name || sat.device_name),
       level: realAvailable ? Math.round(level * 10) / 10 : NaN,
       isAvailable: realAvailable,
+      isSleeping,
       isStale,
       daysSinceReport,
       isCharging,
@@ -862,7 +1050,7 @@ function collectBatteriesTelemetry(hass, config, lang) {
       typeStr,
       shape: profile.shape,
       area: areaName,
-      note: String(attrs.note || "").trim(),
+      note: String(attrs.note || sat.note || "").trim(),
       effectiveThreshold,
       batteryLowAttr,
       lastReplacedRaw,
@@ -877,6 +1065,10 @@ function collectBatteriesTelemetry(hass, config, lang) {
       levelSum += item.level;
       levelCnt++;
     }
+  }
+
+  if (cacheDirty || LAST_KNOWN_CACHE.size > activeBnEntityIds.size) {
+    persistSleepCache(activeBnEntityIds);
   }
 
   return finalizeTelemetrySummary(items, levelSum, levelCnt);
@@ -919,7 +1111,7 @@ function finalizeTelemetrySummary(items, levelSum, levelCnt) {
       allTypesInventory[it.type].devices += 1;
     }
 
-    if (!it.isAvailable) {
+    if (!it.isAvailable && !it.isSleeping) {
       offlineCount++;
     } else if (it.isStale) {
       staleCount++;
@@ -1820,7 +2012,25 @@ class BatteryManagerCard extends HTMLElement {
     this._confirmTimer = null;
     this._toast = "";
     this._toastTimer = null;
+    this._sleepWatchTimer = null;
     this._lastSig = "";
+  }
+
+  connectedCallback() {
+    if (!this._sleepWatchTimer) {
+      this._sleepWatchTimer = setInterval(() => {
+        if (this._hass && this._summary?.items?.some((it) => it.isSleeping)) {
+          this.hass = this._hass;
+        }
+      }, 60000);
+    }
+  }
+
+  disconnectedCallback() {
+    if (this._sleepWatchTimer) {
+      clearInterval(this._sleepWatchTimer);
+      this._sleepWatchTimer = null;
+    }
   }
 
   static getStubConfig() {
@@ -1834,6 +2044,7 @@ class BatteryManagerCard extends HTMLElement {
       threshold: 20,
       charge_threshold: 15,
       warning_threshold: 35,
+      offline_grace_hours: 3,
       stale_days: 5,
       enable_chemistry_estimate: true,
       ambient_pulse: true,
@@ -1861,6 +2072,7 @@ class BatteryManagerCard extends HTMLElement {
       threshold: 20,
       charge_threshold: 15,
       warning_threshold: 35,
+      offline_grace_hours: 3,
       stale_days: 5,
       enable_chemistry_estimate: true,
       ambient_pulse: true,
@@ -1899,7 +2111,7 @@ class BatteryManagerCard extends HTMLElement {
     const sig =
       `${darkFlag}|${lang}|` +
       summary.items
-        .map((b) => `${b.entity_id}:${b.name}:${b.area}:${b.typeStr}:${b.level}:${b.status}:${b.isCharging}:${b.lastReplacedMs || 0}:${b.note}`)
+        .map((b) => `${b.entity_id}:${b.name}:${b.area}:${b.typeStr}:${b.level}:${b.status}:${b.isSleeping}:${b.isCharging}:${b.lastReplacedMs || 0}:${b.note}`)
         .join("|");
 
     if (sig === this._lastSig) return;
@@ -2041,7 +2253,7 @@ class BatteryManagerCard extends HTMLElement {
       if (applyAttSub && this._attSubFilter) {
         if (this._attSubFilter === "low_disp" && !(it.status === "critical" && !it.isRechargeable)) return false;
         if (this._attSubFilter === "charge" && !(it.status === "critical" && it.isRechargeable)) return false;
-        if (this._attSubFilter === "offline" && it.isAvailable) return false;
+        if (this._attSubFilter === "offline" && (it.isAvailable || it.isSleeping)) return false;
         if (this._attSubFilter === "stale" && !(it.isAvailable && it.isStale)) return false;
       }
       if (!q) return true;
@@ -2119,7 +2331,7 @@ class BatteryManagerCard extends HTMLElement {
     const metaParts = [];
     if (!(hideSingleType && it.qty === 1)) metaParts.push(it.typeStr);
     if (it.area && !hideArea) metaParts.push(it.area);
-    if (!it.isAvailable) {
+    if (!it.isAvailable && !it.isSleeping) {
       metaParts.push(tr(lang, "st_offline"));
     } else if (it.isStale) {
       metaParts.push(tr(lang, "stale_ago", it.daysSinceReport));
@@ -2128,6 +2340,9 @@ class BatteryManagerCard extends HTMLElement {
       metaParts.push(`${fc.dailyDrain.toFixed(2)}${tr(lang, "per_day")}${dtStr ? ` · ${dtStr}` : ""}`);
     } else if (it.lastReplacedRaw) {
       metaParts.push(formatShortDate(it.lastReplacedRaw, lang, true));
+    }
+    if (it.isSleeping) {
+      metaParts.push(tr(lang, "sleep_cached"));
     }
 
     const isConfirm = this._confirmEntity === it.entity_id;
@@ -2894,6 +3109,7 @@ function buildBatteryCardConfigForm() {
     threshold: tr(lang, "ed_threshold"),
     charge_threshold: tr(lang, "ed_charge_threshold"),
     warning_threshold: tr(lang, "ed_warning_threshold"),
+    offline_grace_hours: tr(lang, "ed_offline_grace_hours"),
     stale_days: tr(lang, "ed_stale_days"),
     enable_chemistry_estimate: tr(lang, "ed_chem_estimate"),
     ambient_pulse: tr(lang, "ed_ambient_pulse"),
@@ -2963,6 +3179,7 @@ function buildBatteryCardConfigForm() {
     { name: "threshold", selector: { number: { min: 5, max: 50, step: 1, mode: "slider" } } },
     { name: "charge_threshold", selector: { number: { min: 5, max: 50, step: 1, mode: "slider" } } },
     { name: "warning_threshold", selector: { number: { min: 15, max: 70, step: 5, mode: "slider" } } },
+    { name: "offline_grace_hours", selector: { number: { min: 0, max: 72, step: 1, mode: "box" } } },
     { name: "stale_days", selector: { number: { min: 0, max: 60, step: 1, mode: "box" } } },
     { name: "enable_chemistry_estimate", selector: { boolean: {} } },
     { name: "ambient_pulse", selector: { boolean: {} } },
@@ -3044,6 +3261,7 @@ class BatteryManagerBadge extends HTMLElement {
       threshold: 20,
       charge_threshold: 15,
       warning_threshold: 35,
+      offline_grace_hours: 3,
       stale_days: 5,
       enable_chemistry_estimate: true,
       ...config
