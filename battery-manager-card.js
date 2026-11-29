@@ -1,12 +1,12 @@
 /**
- * Battery Manager Card & Header Badge — v2.0.1 (HA 2026.9+ Edition)
+ * Battery Manager Card & Header Badge — v2.0.2 (HA 2026.9+ Edition)
  *
  * Registers:
  *   1. custom:battery-manager-card   (Origami HUD, Collapsible Lists, ETA Forecast & Live SVG Cells)
  *   2. custom:battery-manager-badge  (Compact Header Pill Badge)
  */
 
-const CARD_VERSION = "2.0.1";
+const CARD_VERSION = "2.0.2";
 
 console.info(
   `%c ⚡ BATTERY-MANAGER-SUITE %c v${CARD_VERSION} `,
@@ -33,7 +33,7 @@ const I18N = {
     tab_inventory: "Склад",
     hud_healthy: "В норме",
     hud_attention: "Внимание",
-    hud_next_replace: "Ближ. замена",
+    hud_next_replace: "Замена",
     hud_none_soon: "> 30 дн.",
     hud_filter_active: "Фильтр: {0} (сбросить)",
     search_ph: "Поиск: устройство, комната, тип...",
@@ -45,7 +45,7 @@ const I18N = {
     grp_type: "Типы",
     grp_flat: "Список",
     area_unassigned: "Без комнаты",
-    standard_battery: "Встроенный АКБ",
+    rechargeable_type: "Аккумулятор",
     st_good: "В норме",
     st_warning: "Скоро замена",
     st_critical: "Критично",
@@ -114,7 +114,6 @@ const I18N = {
     ed_charge_threshold: "Порог зарядки аккумуляторов (%)",
     ed_warning_threshold: "Порог предупреждения «Скоро» (%)",
     ed_stale_days: "Дней без отчёта до статуса «Завис» (0 = выкл)",
-    ed_include_other: "Показывать стандартные батареи HA без Battery Notes",
     ed_chem_estimate: "Оценочный прогноз по химии, если нет даты замены",
     ed_ambient_pulse: "Живое энергетическое свечение фона",
     ed_hide_good: "Скрывать карточку, если все устройства в норме",
@@ -154,7 +153,7 @@ const I18N = {
     grp_type: "Types",
     grp_flat: "Flat list",
     area_unassigned: "Unassigned",
-    standard_battery: "Built-in Pack",
+    rechargeable_type: "Rechargeable",
     st_good: "Healthy",
     st_warning: "Replace soon",
     st_critical: "Critical",
@@ -223,7 +222,6 @@ const I18N = {
     ed_charge_threshold: "Rechargeable battery low threshold (%)",
     ed_warning_threshold: "Replace-soon warning threshold (%)",
     ed_stale_days: "Days without report before Stale (0 = off)",
-    ed_include_other: "Include native HA batteries without Battery Notes",
     ed_chem_estimate: "Use chemistry baseline estimate when history is missing",
     ed_ambient_pulse: "Enable subtle ambient energy glow",
     ed_hide_good: "Hide card completely when all devices are healthy",
@@ -251,7 +249,7 @@ const I18N = {
     tab_inventory: "Bestand",
     hud_healthy: "Intakt",
     hud_attention: "Achtung",
-    hud_next_replace: "Nächster Wechsel",
+    hud_next_replace: "Wechsel",
     hud_none_soon: "> 30 T.",
     hud_filter_active: "Filter: {0} (löschen)",
     search_ph: "Gerät, Raum oder Zelltyp suchen...",
@@ -263,7 +261,7 @@ const I18N = {
     grp_type: "Typen",
     grp_flat: "Liste",
     area_unassigned: "Ohne Raum",
-    standard_battery: "Integrierter Akku",
+    rechargeable_type: "Akku",
     st_good: "In Ordnung",
     st_warning: "Bald wechseln",
     st_critical: "Kritisch",
@@ -332,7 +330,6 @@ const I18N = {
     ed_charge_threshold: "Schwellenwert Akkus (%)",
     ed_warning_threshold: "Vorwarnung „Bald wechseln“ (%)",
     ed_stale_days: "Tage ohne Meldung bis Inaktiv (0 = aus)",
-    ed_include_other: "Standard-HA-Batterien ohne Battery Notes einbeziehen",
     ed_chem_estimate: "Chemie-Schätzung nutzen, wenn Wechseldatum fehlt",
     ed_ambient_pulse: "Dezentes Energie-Hintergrundleuchten",
     ed_hide_good: "Karte ausblenden, wenn alle Geräte intakt sind",
@@ -360,7 +357,7 @@ const I18N = {
     tab_inventory: "Inventario",
     hud_healthy: "En orden",
     hud_attention: "Atención",
-    hud_next_replace: "Próx. cambio",
+    hud_next_replace: "Cambio",
     hud_none_soon: "> 30 d.",
     hud_filter_active: "Filtro: {0} (limpiar)",
     search_ph: "Buscar dispositivo, área o tipo...",
@@ -372,7 +369,7 @@ const I18N = {
     grp_type: "Tipos",
     grp_flat: "Lista",
     area_unassigned: "Sin área",
-    standard_battery: "Batería integrada",
+    rechargeable_type: "Recargable",
     st_good: "En orden",
     st_warning: "Cambiar pronto",
     st_critical: "Crítico",
@@ -441,7 +438,6 @@ const I18N = {
     ed_charge_threshold: "Umbral baterías recargables (%)",
     ed_warning_threshold: "Umbral de aviso previo (%)",
     ed_stale_days: "Días sin reporte para inactivo (0 = off)",
-    ed_include_other: "Incluir baterías estándar sin Battery Notes",
     ed_chem_estimate: "Usar estimación química si falta fecha de cambio",
     ed_ambient_pulse: "Brillo ambiental de energía en vivo",
     ed_hide_good: "Ocultar tarjeta si todo está bien",
@@ -469,7 +465,7 @@ const I18N = {
     tab_inventory: "Inventaire",
     hud_healthy: "En ordre",
     hud_attention: "Attention",
-    hud_next_replace: "Proch. rempl.",
+    hud_next_replace: "Rempl.",
     hud_none_soon: "> 30 j.",
     hud_filter_active: "Filtre : {0} (effacer)",
     search_ph: "Rechercher appareil, pièce ou type...",
@@ -481,7 +477,7 @@ const I18N = {
     grp_type: "Types",
     grp_flat: "Liste",
     area_unassigned: "Sans pièce",
-    standard_battery: "Batterie intégrée",
+    rechargeable_type: "Batterie rech.",
     st_good: "En ordre",
     st_warning: "Bientôt à changer",
     st_critical: "Critique",
@@ -550,7 +546,6 @@ const I18N = {
     ed_charge_threshold: "Seuil batteries rechargeables (%)",
     ed_warning_threshold: "Seuil d'alerte préventive (%)",
     ed_stale_days: "Jours sans rapport avant inactivité (0 = off)",
-    ed_include_other: "Inclure les batteries HA natives sans Battery Notes",
     ed_chem_estimate: "Utiliser l'estimation chimique sans historique",
     ed_ambient_pulse: "Halo énergétique ambiant",
     ed_hide_good: "Masquer la carte si tout est en ordre",
@@ -684,13 +679,13 @@ function computeBatteryForecast(item, config, nowMs) {
     if (daysElapsed >= 0.8 && item.level < 99.5) {
       dailyDrain = Math.min(45, Math.max(0.02, (100 - item.level) / daysElapsed));
       source = "history";
-    } else if (daysElapsed >= 2 && config.enable_chemistry_estimate !== false) {
+    } else if (!item.isRechargeable && daysElapsed >= 2 && config.enable_chemistry_estimate !== false) {
       dailyDrain = Math.min(baselineDrain, 100 / Math.max(profile.typicalDays, daysElapsed * 3));
       source = "chemistry";
     }
   }
 
-  if (!dailyDrain && config.enable_chemistry_estimate !== false) {
+  if (!dailyDrain && !item.isRechargeable && config.enable_chemistry_estimate !== false) {
     dailyDrain = baselineDrain;
     source = "chemistry";
   }
@@ -769,120 +764,49 @@ function cleanDeviceName(rawName, deviceNameAttr) {
   return "";
 }
 
-function extractEntityBaseSlug(entityId) {
-  return String(entityId || "")
-    .replace(/^(sensor|binary_sensor)\./, "")
-    .replace(/_battery_(plus_low|plus|type|last_replaced|level)(_\d+)?$/, "$2")
-    .replace(/_battery(_\d+)?$/, "$1");
-}
-
 function collectBatteriesTelemetry(hass, config, lang) {
   if (!hass?.states) {
     return finalizeTelemetrySummary([], 0, 0);
   }
   const statesList = Object.values(hass.states);
-  const wrappedSources = new Set();
-  const plusDevices = new Set();
-  const plusSlugs = new Set();
-  const bnMetaByDevice = new Map();
-  const bnMetaBySlug = new Map();
-
-  const mergeMeta = (map, key, attrs) => {
-    if (!key) return;
-    const prev = map.get(key) || {};
-    map.set(key, {
-      battery_type: attrs.battery_type ?? prev.battery_type,
-      battery_quantity: attrs.battery_quantity ?? prev.battery_quantity,
-      battery_type_and_quantity: attrs.battery_type_and_quantity ?? prev.battery_type_and_quantity,
-      battery_last_replaced: attrs.battery_last_replaced || prev.battery_last_replaced || null,
-      battery_last_reported: attrs.battery_last_reported || prev.battery_last_reported || null,
-      note: attrs.note || prev.note || "",
-      device_name: attrs.device_name || prev.device_name || "",
-      device_id: attrs.device_id || prev.device_id || ""
-    });
-  };
-
-  for (const st of statesList) {
-    if (!st?.entity_id) continue;
-    const eid = st.entity_id;
-    const attrs = st.attributes || {};
-    const entReg = hass.entities?.[eid];
-    if (entReg?.disabled_by || entReg?.hidden_by) continue;
-    const devId = attrs.device_id || entReg?.device_id || "";
-    const slug = extractEntityBaseSlug(eid);
-
-    if (eid.startsWith("sensor.") && attrs.source_entity_id) {
-      wrappedSources.add(attrs.source_entity_id);
-    }
-    if (
-      eid.startsWith("sensor.") &&
-      attrs.device_class === "battery" &&
-      (attrs.battery_type !== undefined || attrs.battery_type_and_quantity !== undefined)
-    ) {
-      if (devId) plusDevices.add(devId);
-      if (slug) plusSlugs.add(slug);
-    }
-    if (attrs.battery_type !== undefined && (eid.endsWith("_battery_type") || /_battery_type_\d+$/.test(eid) || eid.startsWith("binary_sensor."))) {
-      mergeMeta(bnMetaByDevice, devId, attrs);
-      mergeMeta(bnMetaBySlug, slug, attrs);
-    }
-  }
-
   const nowMs = Date.now();
-  const includeOther = Boolean(config.include_other_batteries);
   const staleLimit = Number(config.stale_days) > 0 ? Number(config.stale_days) : 0;
   const dispThr = Number(config.threshold ?? 20);
   const chgThr = Number(config.charge_threshold ?? 15);
   const warnThr = Number(config.warning_threshold ?? 35);
 
   const items = [];
-  const rawIndexByKey = new Map();
+  let levelSum = 0;
+  let levelCnt = 0;
 
   for (const state of statesList) {
     if (!state?.entity_id?.startsWith("sensor.")) continue;
     const attrs = state.attributes || {};
     if (attrs.device_class !== "battery") continue;
-    if (wrappedSources.has(state.entity_id)) continue;
+    if (attrs.battery_type === undefined && attrs.battery_type_and_quantity === undefined) continue;
 
     const entReg = hass.entities?.[state.entity_id];
     if (entReg?.disabled_by || entReg?.hidden_by) continue;
-
-    const slug = extractEntityBaseSlug(state.entity_id);
-    let deviceId = attrs.device_id || entReg?.device_id || "";
-    const isDirectBn = attrs.battery_type !== undefined || attrs.battery_type_and_quantity !== undefined;
-
-    let bnFallback = null;
-    if (!isDirectBn) {
-      if ((deviceId && plusDevices.has(deviceId)) || (slug && plusSlugs.has(slug))) {
-        continue;
-      }
-      bnFallback = (deviceId && bnMetaByDevice.get(deviceId)) || (slug && bnMetaBySlug.get(slug)) || null;
-      if (!deviceId && bnFallback?.device_id) deviceId = bnFallback.device_id;
-    }
-
-    const hasBatteryNotes = isDirectBn || Boolean(bnFallback);
-    if (!hasBatteryNotes && !includeOther) continue;
+    if (entReg?.platform && entReg.platform !== "battery_notes") continue;
 
     const isAvailable = state.state !== "unknown" && state.state !== "unavailable" && state.state !== "";
     const parsed = isAvailable ? parseFloat(state.state) : NaN;
     const level = !isNaN(parsed) ? Math.max(0, Math.min(100, parsed)) : NaN;
     const realAvailable = isAvailable && !isNaN(level);
 
-    const effType = attrs.battery_type ?? bnFallback?.battery_type;
-    const effTypeAndQty = attrs.battery_type_and_quantity ?? bnFallback?.battery_type_and_quantity;
-    const effQtyRaw = attrs.battery_quantity ?? bnFallback?.battery_quantity;
+    const origType = String(attrs.battery_type || "").trim();
+    const qty = Math.max(1, parseInt(attrs.battery_quantity, 10) || 1);
+    const isRechargeable = /rechargeable|li-?ion|li-?po|lipo|nimh|18650|21700|14500|аккум/i.test(origType);
 
-    const rawType = hasBatteryNotes
-      ? String(effType || tr(lang, "standard_battery"))
-      : tr(lang, "standard_battery");
-    const qty = Math.max(1, parseInt(effQtyRaw, 10) || 1);
-    const isRechargeable =
-      !hasBatteryNotes ||
-      /rechargeable|li-?ion|li-?po|lipo|nimh|18650|21700|14500|аккум/i.test(rawType);
+    const displayType = /^rechargeable$/i.test(origType)
+      ? tr(lang, "rechargeable_type")
+      : origType || tr(lang, "rechargeable_type");
 
-    let typeStr = effTypeAndQty ? String(effTypeAndQty) : rawType;
-    if (hasBatteryNotes && qty > 1 && !/[×x]/i.test(typeStr)) {
-      typeStr = `${qty}× ${rawType}`;
+    let typeStr = attrs.battery_type_and_quantity
+      ? String(attrs.battery_type_and_quantity).replace(/\bRechargeable\b/gi, tr(lang, "rechargeable_type"))
+      : displayType;
+    if (qty > 1 && !/[×x]/i.test(typeStr)) {
+      typeStr = `${qty}× ${displayType}`;
     }
 
     const iconAttr = String(attrs.icon || "").toLowerCase();
@@ -891,9 +815,9 @@ function collectBatteriesTelemetry(hass, config, lang) {
 
     const effectiveThreshold = isRechargeable ? chgThr : dispThr;
 
-    const lastReplacedRaw = attrs.battery_last_replaced || bnFallback?.battery_last_replaced || null;
+    const lastReplacedRaw = attrs.battery_last_replaced || null;
     const lastReplacedMs = lastReplacedRaw ? new Date(lastReplacedRaw).getTime() : null;
-    const bnReportedRaw = attrs.battery_last_reported || bnFallback?.battery_last_reported || null;
+    const bnReportedRaw = attrs.battery_last_reported || null;
     const lastReportedRaw = bnReportedRaw || state.last_updated || null;
     const lastReportedMs = lastReportedRaw ? new Date(lastReportedRaw).getTime() : null;
 
@@ -904,6 +828,7 @@ function collectBatteriesTelemetry(hass, config, lang) {
       if (staleLimit > 0 && daysSinceReport >= staleLimit) isStale = true;
     }
 
+    const deviceId = attrs.device_id || entReg?.device_id || "";
     let areaName = attrs.area_name ? String(attrs.area_name).trim() : "";
     if (!areaName && hass) {
       let areaId = entReg?.area_id || "";
@@ -919,25 +844,25 @@ function collectBatteriesTelemetry(hass, config, lang) {
     else if (level <= effectiveThreshold || batteryLowAttr) status = "critical";
     else if (level <= Math.max(effectiveThreshold + 5, warnThr)) status = "warning";
 
-    const profile = detectCellProfile(rawType, isRechargeable, hasBatteryNotes);
+    const profile = detectCellProfile(origType, isRechargeable, true);
     const item = {
       entity_id: state.entity_id,
       source_entity_id: attrs.source_entity_id || "",
       device_id: deviceId,
-      name: cleanDeviceName(attrs.friendly_name || state.entity_id, attrs.device_name || bnFallback?.device_name),
+      name: cleanDeviceName(attrs.friendly_name || state.entity_id, attrs.device_name),
       level: realAvailable ? Math.round(level * 10) / 10 : NaN,
       isAvailable: realAvailable,
       isStale,
       daysSinceReport,
       isCharging,
-      hasBatteryNotes,
+      hasBatteryNotes: true,
       isRechargeable,
-      type: rawType,
+      type: displayType,
       qty,
       typeStr,
       shape: profile.shape,
       area: areaName,
-      note: String(attrs.note || bnFallback?.note || "").trim(),
+      note: String(attrs.note || "").trim(),
       effectiveThreshold,
       batteryLowAttr,
       lastReplacedRaw,
@@ -946,26 +871,10 @@ function collectBatteriesTelemetry(hass, config, lang) {
       status
     };
     item.forecast = computeBatteryForecast(item, config, nowMs);
-
-    if (!isDirectBn) {
-      const dedupKey = deviceId || slug;
-      if (dedupKey && rawIndexByKey.has(dedupKey)) {
-        const prevIdx = rawIndexByKey.get(dedupKey);
-        if (!items[prevIdx].isAvailable && item.isAvailable) {
-          items[prevIdx] = item;
-        }
-        continue;
-      }
-      if (dedupKey) rawIndexByKey.set(dedupKey, items.length);
-    }
     items.push(item);
-  }
 
-  let levelSum = 0;
-  let levelCnt = 0;
-  for (const it of items) {
-    if (it.isAvailable && !isNaN(it.level)) {
-      levelSum += it.level;
+    if (realAvailable) {
+      levelSum += item.level;
       levelCnt++;
     }
   }
@@ -1089,13 +998,14 @@ function renderLiveBatterySvg(bat, size = 34) {
 
   if (shape === "coin") {
     const fillY = (30 - (pct / 100) * 22).toFixed(1);
+    const wavePeak = (Number(fillY) - 2.1).toFixed(1);
     return `<svg class="bm-cell-svg tone-${tone}" width="${size}" height="${size}" viewBox="0 0 38 38" aria-hidden="true">
       <defs><clipPath id="${uid}"><circle cx="19" cy="19" r="11.2" /></clipPath></defs>
       <circle cx="19" cy="19" r="14.4" fill="none" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.5" />
       <circle cx="19" cy="19" r="11.8" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.56" stroke-width="1.2" />
       <g clip-path="url(#${uid})">
         <rect class="bm-liquid" x="6" y="${fillY}" width="26" height="26" rx="3" />
-        <path class="bm-wave" d="M4 ${fillY} Q11 ${Number(fillY) - 2.1} 19 ${fillY} T34 ${fillY} V34 H4 Z" />
+        <path class="bm-wave" d="M4 ${fillY} Q11 ${wavePeak} 19 ${fillY} T34 ${fillY} V34 H4 Z" />
       </g>
       <path d="M19 11.2 V15.2 M17 13.2 H21" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity="0.74" />
       ${boltOverlay}
@@ -1104,6 +1014,7 @@ function renderLiveBatterySvg(bat, size = 34) {
 
   if (shape === "pack9v") {
     const fillY = (31 - (pct / 100) * 20).toFixed(1);
+    const wavePeak = (Number(fillY) - 2).toFixed(1);
     return `<svg class="bm-cell-svg tone-${tone}" width="${size}" height="${size}" viewBox="0 0 38 38" aria-hidden="true">
       <defs><clipPath id="${uid}"><rect x="10.5" y="10.5" width="17" height="21" rx="3.2" /></clipPath></defs>
       <rect x="13" y="5.5" width="3.6" height="3.2" rx="0.9" fill="currentColor" opacity="0.68" />
@@ -1111,7 +1022,7 @@ function renderLiveBatterySvg(bat, size = 34) {
       <rect x="9.5" y="9" width="19" height="24" rx="4.2" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.56" stroke-width="1.5" />
       <g clip-path="url(#${uid})">
         <rect class="bm-liquid" x="9" y="${fillY}" width="20" height="24" />
-        <path class="bm-wave" d="M7 ${fillY} Q14 ${Number(fillY) - 2} 20 ${fillY} T33 ${fillY} V34 H7 Z" />
+        <path class="bm-wave" d="M7 ${fillY} Q14 ${wavePeak} 20 ${fillY} T33 ${fillY} V34 H7 Z" />
       </g>
       ${boltOverlay}
     </svg>`;
@@ -1122,6 +1033,7 @@ function renderLiveBatterySvg(bat, size = 34) {
   const bw = isWide ? 21 : 16;
   const rx = shape === "lithium" ? 4.8 : 3.8;
   const fillY = (31 - (pct / 100) * 20.5).toFixed(1);
+  const wavePeak = (Number(fillY) - 2.1).toFixed(1);
 
   return `<svg class="bm-cell-svg tone-${tone}" width="${size}" height="${size}" viewBox="0 0 38 38" aria-hidden="true">
     <defs><clipPath id="${uid}"><rect x="${bx + 1.3}" y="10.3" width="${bw - 2.6}" height="21" rx="${rx - 1}" /></clipPath></defs>
@@ -1129,7 +1041,7 @@ function renderLiveBatterySvg(bat, size = 34) {
     <rect x="${bx}" y="8.8" width="${bw}" height="24" rx="${rx}" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.56" stroke-width="1.5" />
     <g clip-path="url(#${uid})">
       <rect class="bm-liquid" x="${bx}" y="${fillY}" width="${bw}" height="24" />
-      <path class="bm-wave" d="M6 ${fillY} Q13 ${Number(fillY) - 2.1} 20 ${fillY} T34 ${fillY} V34 H6 Z" />
+      <path class="bm-wave" d="M6 ${fillY} Q13 ${wavePeak} 20 ${fillY} T34 ${fillY} V34 H6 Z" />
     </g>
     ${shape === "lithium" && !bat.isCharging ? `<circle cx="19" cy="20.5" r="2.1" fill="currentColor" opacity="0.45" />` : ""}
     ${boltOverlay}
@@ -1499,8 +1411,8 @@ const CARD_STYLES_2 = `
 
   /* Segmented Tabs */
   .bm-tabs {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: flex;
+    align-items: center;
     gap: 3px;
     padding: 2.5px;
     border-radius: 999px;
@@ -1508,11 +1420,12 @@ const CARD_STYLES_2 = `
     box-shadow: var(--bm-rim);
   }
   .bm-tab {
+    flex: 1 1 auto;
     border: none;
     background: transparent;
     color: var(--bm-sub);
     font-family: inherit;
-    font-size: 10.5px;
+    font-size: 10.6px;
     font-weight: 600;
     height: 25px;
     border-radius: 999px;
@@ -1520,8 +1433,8 @@ const CARD_STYLES_2 = `
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    padding: 0 3px;
+    gap: 3.5px;
+    padding: 0 6px;
     min-width: 0;
     transition: background 0.16s ease, color 0.16s ease;
   }
@@ -1922,7 +1835,6 @@ class BatteryManagerCard extends HTMLElement {
       charge_threshold: 15,
       warning_threshold: 35,
       stale_days: 5,
-      include_other_batteries: false,
       enable_chemistry_estimate: true,
       ambient_pulse: true,
       hide_if_all_good: false
@@ -1950,7 +1862,6 @@ class BatteryManagerCard extends HTMLElement {
       charge_threshold: 15,
       warning_threshold: 35,
       stale_days: 5,
-      include_other_batteries: false,
       enable_chemistry_estimate: true,
       ambient_pulse: true,
       hide_if_all_good: false,
@@ -2187,7 +2098,7 @@ class BatteryManagerCard extends HTMLElement {
     return groups;
   }
 
-  _renderDeviceRow(it, lang, showForecastDetail = false, hideArea = false) {
+  _renderDeviceRow(it, lang, showForecastDetail = false, hideArea = false, hideSingleType = false) {
     const fc = it.forecast;
     const etaStr = formatEtaBadge(lang, fc);
     const etaTone = fc?.horizon === "now" || fc?.horizon === "week" ? "urgent" : fc?.horizon === "month" ? "soon" : "";
@@ -2205,7 +2116,8 @@ class BatteryManagerCard extends HTMLElement {
     const lvlText = it.isAvailable && !isNaN(it.level) ? `${Math.round(it.level)}%` : "—";
     const pctWidth = it.isAvailable && !isNaN(it.level) ? Math.max(4, Math.min(100, it.level)) : 0;
 
-    const metaParts = [it.typeStr];
+    const metaParts = [];
+    if (!(hideSingleType && it.qty === 1)) metaParts.push(it.typeStr);
     if (it.area && !hideArea) metaParts.push(it.area);
     if (!it.isAvailable) {
       metaParts.push(tr(lang, "st_offline"));
@@ -2362,7 +2274,7 @@ class BatteryManagerCard extends HTMLElement {
       </div>
       <div class="bm-group-body">
         <div class="bm-group-inner">
-          ${group.items.map((it) => this._renderDeviceRow(it, lang, showForecastDetail, hideArea)).join("")}
+          ${group.items.map((it) => this._renderDeviceRow(it, lang, showForecastDetail, hideArea, group.key.startsWith("tp:"))).join("")}
         </div>
       </div>
     </div>`;
@@ -2983,7 +2895,6 @@ function buildBatteryCardConfigForm() {
     charge_threshold: tr(lang, "ed_charge_threshold"),
     warning_threshold: tr(lang, "ed_warning_threshold"),
     stale_days: tr(lang, "ed_stale_days"),
-    include_other_batteries: tr(lang, "ed_include_other"),
     enable_chemistry_estimate: tr(lang, "ed_chem_estimate"),
     ambient_pulse: tr(lang, "ed_ambient_pulse"),
     hide_if_all_good: tr(lang, "ed_hide_good"),
@@ -3053,7 +2964,6 @@ function buildBatteryCardConfigForm() {
     { name: "charge_threshold", selector: { number: { min: 5, max: 50, step: 1, mode: "slider" } } },
     { name: "warning_threshold", selector: { number: { min: 15, max: 70, step: 5, mode: "slider" } } },
     { name: "stale_days", selector: { number: { min: 0, max: 60, step: 1, mode: "box" } } },
-    { name: "include_other_batteries", selector: { boolean: {} } },
     { name: "enable_chemistry_estimate", selector: { boolean: {} } },
     { name: "ambient_pulse", selector: { boolean: {} } },
     { name: "hide_if_all_good", selector: { boolean: {} } },
@@ -3135,7 +3045,6 @@ class BatteryManagerBadge extends HTMLElement {
       charge_threshold: 15,
       warning_threshold: 35,
       stale_days: 5,
-      include_other_batteries: false,
       enable_chemistry_estimate: true,
       ...config
     };
