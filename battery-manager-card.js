@@ -1,12 +1,12 @@
 /**
- * Battery Manager Card & Header Badge — v2.0.0 (HA 2026.9+ Edition)
+ * Battery Manager Card & Header Badge — v2.0.1 (HA 2026.9+ Edition)
  *
  * Registers:
  *   1. custom:battery-manager-card   (Origami HUD, Collapsible Lists, ETA Forecast & Live SVG Cells)
  *   2. custom:battery-manager-badge  (Compact Header Pill Badge)
  */
 
-const CARD_VERSION = "2.0.0";
+const CARD_VERSION = "2.0.1";
 
 console.info(
   `%c ⚡ BATTERY-MANAGER-SUITE %c v${CARD_VERSION} `,
@@ -56,7 +56,7 @@ const I18N = {
     days_short: "дн.",
     months_short: "мес.",
     per_day: "%/дн.",
-    eta_now: "Пора менять",
+    eta_now: "Срочно",
     eta_in_days: "~{0} дн.",
     eta_in_months: "~{0} мес.",
     eta_over_year: "> 1 года",
@@ -165,7 +165,7 @@ const I18N = {
     days_short: "d.",
     months_short: "mo.",
     per_day: "%/d",
-    eta_now: "Replace now",
+    eta_now: "Now",
     eta_in_days: "~{0} d.",
     eta_in_months: "~{0} mo.",
     eta_over_year: "> 1 yr",
@@ -274,7 +274,7 @@ const I18N = {
     days_short: "T.",
     months_short: "Mon.",
     per_day: "%/T",
-    eta_now: "Jetzt wechseln",
+    eta_now: "Sofort",
     eta_in_days: "~{0} T.",
     eta_in_months: "~{0} Mon.",
     eta_over_year: "> 1 J.",
@@ -383,7 +383,7 @@ const I18N = {
     days_short: "d.",
     months_short: "mes.",
     per_day: "%/d",
-    eta_now: "Cambiar ya",
+    eta_now: "Ya",
     eta_in_days: "~{0} d.",
     eta_in_months: "~{0} mes.",
     eta_over_year: "> 1 año",
@@ -492,7 +492,7 @@ const I18N = {
     days_short: "j.",
     months_short: "m.",
     per_day: "%/j",
-    eta_now: "À remplacer",
+    eta_now: "Urgent",
     eta_in_days: "~{0} j.",
     eta_in_months: "~{0} m.",
     eta_over_year: "> 1 an",
@@ -758,13 +758,22 @@ function formatShortDate(rawDate, lang, includeYear = false) {
 }
 
 function cleanDeviceName(rawName, deviceNameAttr) {
-  if (deviceNameAttr && String(deviceNameAttr).trim()) {
-    return String(deviceNameAttr).trim();
-  }
-  return String(rawName || "")
+  const cleaned = String(rawName || "")
     .replace(/\s*(Батарея\+|Battery\+|Batterie\+|Batería\+|Batteria\+|Акумулятор\+)\s*$/i, "")
     .replace(/\s+(Батарея|Battery|Batterie|Уровень заряда|Battery Level)\s*$/i, "")
     .trim();
+  if (cleaned) return cleaned;
+  if (deviceNameAttr && String(deviceNameAttr).trim()) {
+    return String(deviceNameAttr).trim();
+  }
+  return "";
+}
+
+function extractEntityBaseSlug(entityId) {
+  return String(entityId || "")
+    .replace(/^(sensor|binary_sensor)\./, "")
+    .replace(/_battery_(plus_low|plus|type|last_replaced|level)(_\d+)?$/, "$2")
+    .replace(/_battery(_\d+)?$/, "$1");
 }
 
 function collectBatteriesTelemetry(hass, config, lang) {
@@ -773,22 +782,61 @@ function collectBatteriesTelemetry(hass, config, lang) {
   }
   const statesList = Object.values(hass.states);
   const wrappedSources = new Set();
+  const plusDevices = new Set();
+  const plusSlugs = new Set();
+  const bnMetaByDevice = new Map();
+  const bnMetaBySlug = new Map();
+
+  const mergeMeta = (map, key, attrs) => {
+    if (!key) return;
+    const prev = map.get(key) || {};
+    map.set(key, {
+      battery_type: attrs.battery_type ?? prev.battery_type,
+      battery_quantity: attrs.battery_quantity ?? prev.battery_quantity,
+      battery_type_and_quantity: attrs.battery_type_and_quantity ?? prev.battery_type_and_quantity,
+      battery_last_replaced: attrs.battery_last_replaced || prev.battery_last_replaced || null,
+      battery_last_reported: attrs.battery_last_reported || prev.battery_last_reported || null,
+      note: attrs.note || prev.note || "",
+      device_name: attrs.device_name || prev.device_name || "",
+      device_id: attrs.device_id || prev.device_id || ""
+    });
+  };
+
   for (const st of statesList) {
-    if (st?.entity_id?.startsWith("sensor.") && st.attributes?.source_entity_id) {
-      wrappedSources.add(st.attributes.source_entity_id);
+    if (!st?.entity_id) continue;
+    const eid = st.entity_id;
+    const attrs = st.attributes || {};
+    const entReg = hass.entities?.[eid];
+    if (entReg?.disabled_by || entReg?.hidden_by) continue;
+    const devId = attrs.device_id || entReg?.device_id || "";
+    const slug = extractEntityBaseSlug(eid);
+
+    if (eid.startsWith("sensor.") && attrs.source_entity_id) {
+      wrappedSources.add(attrs.source_entity_id);
+    }
+    if (
+      eid.startsWith("sensor.") &&
+      attrs.device_class === "battery" &&
+      (attrs.battery_type !== undefined || attrs.battery_type_and_quantity !== undefined)
+    ) {
+      if (devId) plusDevices.add(devId);
+      if (slug) plusSlugs.add(slug);
+    }
+    if (attrs.battery_type !== undefined && (eid.endsWith("_battery_type") || /_battery_type_\d+$/.test(eid) || eid.startsWith("binary_sensor."))) {
+      mergeMeta(bnMetaByDevice, devId, attrs);
+      mergeMeta(bnMetaBySlug, slug, attrs);
     }
   }
 
   const nowMs = Date.now();
-  const includeOther = config.include_other_batteries !== false;
+  const includeOther = Boolean(config.include_other_batteries);
   const staleLimit = Number(config.stale_days) > 0 ? Number(config.stale_days) : 0;
   const dispThr = Number(config.threshold ?? 20);
   const chgThr = Number(config.charge_threshold ?? 15);
   const warnThr = Number(config.warning_threshold ?? 35);
 
   const items = [];
-  let levelSum = 0;
-  let levelCnt = 0;
+  const rawIndexByKey = new Map();
 
   for (const state of statesList) {
     if (!state?.entity_id?.startsWith("sensor.")) continue;
@@ -796,26 +844,43 @@ function collectBatteriesTelemetry(hass, config, lang) {
     if (attrs.device_class !== "battery") continue;
     if (wrappedSources.has(state.entity_id)) continue;
 
-    const hasBatteryNotes = attrs.battery_type !== undefined || attrs.battery_type_and_quantity !== undefined;
-    if (!hasBatteryNotes && !includeOther) continue;
-
     const entReg = hass.entities?.[state.entity_id];
     if (entReg?.disabled_by || entReg?.hidden_by) continue;
+
+    const slug = extractEntityBaseSlug(state.entity_id);
+    let deviceId = attrs.device_id || entReg?.device_id || "";
+    const isDirectBn = attrs.battery_type !== undefined || attrs.battery_type_and_quantity !== undefined;
+
+    let bnFallback = null;
+    if (!isDirectBn) {
+      if ((deviceId && plusDevices.has(deviceId)) || (slug && plusSlugs.has(slug))) {
+        continue;
+      }
+      bnFallback = (deviceId && bnMetaByDevice.get(deviceId)) || (slug && bnMetaBySlug.get(slug)) || null;
+      if (!deviceId && bnFallback?.device_id) deviceId = bnFallback.device_id;
+    }
+
+    const hasBatteryNotes = isDirectBn || Boolean(bnFallback);
+    if (!hasBatteryNotes && !includeOther) continue;
 
     const isAvailable = state.state !== "unknown" && state.state !== "unavailable" && state.state !== "";
     const parsed = isAvailable ? parseFloat(state.state) : NaN;
     const level = !isNaN(parsed) ? Math.max(0, Math.min(100, parsed)) : NaN;
     const realAvailable = isAvailable && !isNaN(level);
 
+    const effType = attrs.battery_type ?? bnFallback?.battery_type;
+    const effTypeAndQty = attrs.battery_type_and_quantity ?? bnFallback?.battery_type_and_quantity;
+    const effQtyRaw = attrs.battery_quantity ?? bnFallback?.battery_quantity;
+
     const rawType = hasBatteryNotes
-      ? String(attrs.battery_type || tr(lang, "standard_battery"))
+      ? String(effType || tr(lang, "standard_battery"))
       : tr(lang, "standard_battery");
-    const qty = Math.max(1, parseInt(attrs.battery_quantity, 10) || 1);
+    const qty = Math.max(1, parseInt(effQtyRaw, 10) || 1);
     const isRechargeable =
       !hasBatteryNotes ||
       /rechargeable|li-?ion|li-?po|lipo|nimh|18650|21700|14500|аккум/i.test(rawType);
 
-    let typeStr = attrs.battery_type_and_quantity ? String(attrs.battery_type_and_quantity) : rawType;
+    let typeStr = effTypeAndQty ? String(effTypeAndQty) : rawType;
     if (hasBatteryNotes && qty > 1 && !/[×x]/i.test(typeStr)) {
       typeStr = `${qty}× ${rawType}`;
     }
@@ -824,24 +889,22 @@ function collectBatteriesTelemetry(hass, config, lang) {
     const bState = String(attrs.battery_state || attrs.charging_state || attrs.status || "").toLowerCase();
     const isCharging = attrs.is_charging === true || bState === "charging" || iconAttr.includes("charging");
 
-    const customLowThr = Number(attrs.battery_low_threshold);
-    const effectiveThreshold =
-      !isNaN(customLowThr) && customLowThr > 0 ? customLowThr : isRechargeable ? chgThr : dispThr;
+    const effectiveThreshold = isRechargeable ? chgThr : dispThr;
 
-    const lastReplacedRaw = attrs.battery_last_replaced || null;
+    const lastReplacedRaw = attrs.battery_last_replaced || bnFallback?.battery_last_replaced || null;
     const lastReplacedMs = lastReplacedRaw ? new Date(lastReplacedRaw).getTime() : null;
-    const lastReportedRaw = attrs.battery_last_reported || state.last_updated || null;
+    const bnReportedRaw = attrs.battery_last_reported || bnFallback?.battery_last_reported || null;
+    const lastReportedRaw = bnReportedRaw || state.last_updated || null;
     const lastReportedMs = lastReportedRaw ? new Date(lastReportedRaw).getTime() : null;
 
     let daysSinceReport = 0;
     let isStale = false;
-    if (realAvailable && attrs.battery_last_reported && lastReportedMs && !isNaN(lastReportedMs)) {
+    if (realAvailable && bnReportedRaw && lastReportedMs && !isNaN(lastReportedMs)) {
       daysSinceReport = Math.max(0, Math.floor((nowMs - lastReportedMs) / 86400000));
       if (staleLimit > 0 && daysSinceReport >= staleLimit) isStale = true;
     }
 
     let areaName = attrs.area_name ? String(attrs.area_name).trim() : "";
-    const deviceId = attrs.device_id || entReg?.device_id || "";
     if (!areaName && hass) {
       let areaId = entReg?.area_id || "";
       if (!areaId && deviceId && hass.devices?.[deviceId]) {
@@ -861,7 +924,7 @@ function collectBatteriesTelemetry(hass, config, lang) {
       entity_id: state.entity_id,
       source_entity_id: attrs.source_entity_id || "",
       device_id: deviceId,
-      name: cleanDeviceName(attrs.friendly_name || state.entity_id, attrs.device_name),
+      name: cleanDeviceName(attrs.friendly_name || state.entity_id, attrs.device_name || bnFallback?.device_name),
       level: realAvailable ? Math.round(level * 10) / 10 : NaN,
       isAvailable: realAvailable,
       isStale,
@@ -874,7 +937,7 @@ function collectBatteriesTelemetry(hass, config, lang) {
       typeStr,
       shape: profile.shape,
       area: areaName,
-      note: attrs.note ? String(attrs.note).trim() : "",
+      note: String(attrs.note || bnFallback?.note || "").trim(),
       effectiveThreshold,
       batteryLowAttr,
       lastReplacedRaw,
@@ -883,9 +946,26 @@ function collectBatteriesTelemetry(hass, config, lang) {
       status
     };
     item.forecast = computeBatteryForecast(item, config, nowMs);
+
+    if (!isDirectBn) {
+      const dedupKey = deviceId || slug;
+      if (dedupKey && rawIndexByKey.has(dedupKey)) {
+        const prevIdx = rawIndexByKey.get(dedupKey);
+        if (!items[prevIdx].isAvailable && item.isAvailable) {
+          items[prevIdx] = item;
+        }
+        continue;
+      }
+      if (dedupKey) rawIndexByKey.set(dedupKey, items.length);
+    }
     items.push(item);
-    if (realAvailable) {
-      levelSum += item.level;
+  }
+
+  let levelSum = 0;
+  let levelCnt = 0;
+  for (const it of items) {
+    if (it.isAvailable && !isNaN(it.level)) {
+      levelSum += it.level;
       levelCnt++;
     }
   }
@@ -1157,6 +1237,7 @@ const CARD_STYLES_1 = `
     --bm-seg-active: rgba(255, 255, 255, 0.18);
 
     position: relative;
+    container-type: inline-size;
     overflow: hidden;
     box-sizing: border-box;
     border-radius: var(--bm-radius);
@@ -1461,6 +1542,9 @@ const CARD_STYLES_2 = `
     line-height: 1.2;
     flex-shrink: 0;
   }
+  @container (max-width: 395px) {
+    .bm-tab ha-icon { display: none; }
+  }
 `;
 
 const CARD_STYLES_3 = `
@@ -1727,23 +1811,40 @@ const CARD_STYLES_4 = `
   .bm-banner-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; font-weight: 650; }
   .bm-tag-row { display: flex; flex-wrap: wrap; gap: 5px; }
   .bm-buy-pill {
+    appearance: none;
+    border: none;
+    font-family: inherit;
     font-size: 10.8px;
     font-weight: 650;
-    padding: 3px 8px;
+    padding: 3px 9px;
     border-radius: 999px;
     background: var(--bm-pill);
+    color: var(--bm-text);
     box-shadow: var(--bm-rim);
     display: inline-flex;
     align-items: center;
     gap: 4px;
   }
+  .bm-buy-pill.is-btn {
+    cursor: pointer;
+    transition: transform 0.14s ease, filter 0.14s ease;
+  }
+  .bm-buy-pill.is-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+  .bm-buy-pill.is-btn:active { transform: scale(0.95); }
+  .bm-buy-pill.is-selected { outline: 1.6px solid currentColor; outline-offset: 1px; }
   .bm-buy-pill.buy-now { color: var(--bm-crit); background: color-mix(in srgb, var(--bm-crit) 15%, var(--bm-pill)); }
   .bm-buy-pill.chg-now { color: var(--bm-chg); background: color-mix(in srgb, var(--bm-chg) 15%, var(--bm-pill)); }
   .bm-buy-pill.plan-30d { color: var(--bm-warn); background: color-mix(in srgb, var(--bm-warn) 15%, var(--bm-pill)); }
 
+  .bm-inv-hint {
+    font-size: 10.4px;
+    color: var(--bm-sub);
+    line-height: 1.32;
+    padding: 0 2px;
+  }
   .bm-inv-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(106px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
     gap: 7px;
   }
   .bm-inv-tile {
@@ -1760,7 +1861,7 @@ const CARD_STYLES_4 = `
   .bm-inv-tile:hover { transform: translateY(-1.5px); background: var(--bm-tile-hover); }
   .bm-inv-info { min-width: 0; flex: 1; }
   .bm-inv-type { font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .bm-inv-sub { font-size: 10px; color: var(--bm-sub); margin-top: 1px; }
+  .bm-inv-sub { font-size: 10px; color: var(--bm-sub); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .bm-empty { padding: 12px 8px; text-align: center; font-size: 11.8px; color: var(--bm-sub); }
   .bm-toast {
@@ -1798,6 +1899,7 @@ class BatteryManagerCard extends HTMLElement {
     this._openGroups = new Set();
     this._statusFilter = "";
     this._typeFilter = "";
+    this._attSubFilter = "";
     this._searchOpen = false;
     this._searchQuery = "";
     this._drawerEntity = "";
@@ -1820,7 +1922,7 @@ class BatteryManagerCard extends HTMLElement {
       charge_threshold: 15,
       warning_threshold: 35,
       stale_days: 5,
-      include_other_batteries: true,
+      include_other_batteries: false,
       enable_chemistry_estimate: true,
       ambient_pulse: true,
       hide_if_all_good: false
@@ -1848,7 +1950,7 @@ class BatteryManagerCard extends HTMLElement {
       charge_threshold: 15,
       warning_threshold: 35,
       stale_days: 5,
-      include_other_batteries: true,
+      include_other_batteries: false,
       enable_chemistry_estimate: true,
       ambient_pulse: true,
       hide_if_all_good: false,
@@ -1886,7 +1988,7 @@ class BatteryManagerCard extends HTMLElement {
     const sig =
       `${darkFlag}|${lang}|` +
       summary.items
-        .map((b) => `${b.entity_id}:${b.level}:${b.status}:${b.isCharging}:${b.lastReplacedMs || 0}`)
+        .map((b) => `${b.entity_id}:${b.name}:${b.area}:${b.typeStr}:${b.level}:${b.status}:${b.isCharging}:${b.lastReplacedMs || 0}:${b.note}`)
         .join("|");
 
     if (sig === this._lastSig) return;
@@ -2020,11 +2122,17 @@ class BatteryManagerCard extends HTMLElement {
     }
   }
 
-  _filterItems(items) {
+  _filterItems(items, applyAttSub = false) {
     const q = this._searchQuery.trim().toLowerCase();
     return items.filter((it) => {
       if (this._statusFilter && it.status !== this._statusFilter) return false;
       if (this._typeFilter && it.type !== this._typeFilter) return false;
+      if (applyAttSub && this._attSubFilter) {
+        if (this._attSubFilter === "low_disp" && !(it.status === "critical" && !it.isRechargeable)) return false;
+        if (this._attSubFilter === "charge" && !(it.status === "critical" && it.isRechargeable)) return false;
+        if (this._attSubFilter === "offline" && it.isAvailable) return false;
+        if (this._attSubFilter === "stale" && !(it.isAvailable && it.isStale)) return false;
+      }
       if (!q) return true;
       return (
         it.name.toLowerCase().includes(q) ||
@@ -2079,7 +2187,7 @@ class BatteryManagerCard extends HTMLElement {
     return groups;
   }
 
-  _renderDeviceRow(it, lang, showForecastDetail = false) {
+  _renderDeviceRow(it, lang, showForecastDetail = false, hideArea = false) {
     const fc = it.forecast;
     const etaStr = formatEtaBadge(lang, fc);
     const etaTone = fc?.horizon === "now" || fc?.horizon === "week" ? "urgent" : fc?.horizon === "month" ? "soon" : "";
@@ -2098,7 +2206,7 @@ class BatteryManagerCard extends HTMLElement {
     const pctWidth = it.isAvailable && !isNaN(it.level) ? Math.max(4, Math.min(100, it.level)) : 0;
 
     const metaParts = [it.typeStr];
-    if (it.area && this._groupBy !== "area") metaParts.push(it.area);
+    if (it.area && !hideArea) metaParts.push(it.area);
     if (!it.isAvailable) {
       metaParts.push(tr(lang, "st_offline"));
     } else if (it.isStale) {
@@ -2184,7 +2292,7 @@ class BatteryManagerCard extends HTMLElement {
   }
 
   _isGroupOpen(key) {
-    if (this._searchQuery.trim().length > 0 || this._typeFilter) return true;
+    if (this._searchQuery.trim().length > 0 || this._typeFilter || (this._activeTab === "attention" && this._attSubFilter)) return true;
     if (this._openGroups.has(key)) return true;
     if (this._config.lists_collapsed === false && this._config.display_mode === "expanded") {
       return !this._openGroups.has(`closed:${key}`);
@@ -2205,9 +2313,10 @@ class BatteryManagerCard extends HTMLElement {
     }
   }
 
-  _renderAccordionCard(group, lang, showForecastDetail = false) {
+  _renderAccordionCard(group, lang, showForecastDetail = false, hideArea = false) {
     const open = this._isGroupOpen(group.key);
     const first = group.items[0];
+    const firstAvail = group.items.find((b) => b.isAvailable && !isNaN(b.level));
     const worstTone =
       first?.status === "critical"
         ? "var(--bm-crit)"
@@ -2219,11 +2328,11 @@ class BatteryManagerCard extends HTMLElement {
     const worstText =
       !first
         ? ""
-        : !first.isAvailable
-          ? "—"
-          : showForecastDetail && first.forecast?.hasForecast
-            ? formatEtaBadge(lang, first.forecast)
-            : `${Math.round(first.level)}%`;
+        : showForecastDetail && firstAvail?.forecast?.hasForecast
+          ? formatEtaBadge(lang, firstAvail.forecast)
+          : firstAvail
+            ? `${Math.round(firstAvail.level)}%`
+            : "—";
 
     const dots = group.items
       .slice(0, 5)
@@ -2253,7 +2362,7 @@ class BatteryManagerCard extends HTMLElement {
       </div>
       <div class="bm-group-body">
         <div class="bm-group-inner">
-          ${group.items.map((it) => this._renderDeviceRow(it, lang, showForecastDetail)).join("")}
+          ${group.items.map((it) => this._renderDeviceRow(it, lang, showForecastDetail, hideArea)).join("")}
         </div>
       </div>
     </div>`;
@@ -2282,7 +2391,7 @@ class BatteryManagerCard extends HTMLElement {
       ${
         buy30Entries.length
           ? `<div class="bm-tag-row">${buy30Entries
-              .map((e) => `<span class="bm-buy-pill ${e.cls}">${escapeHtml(e.t)} · <b>${e.q} ${escapeHtml(tr(lang, "pcs"))}</b></span>`)
+              .map((e) => `<button class="bm-buy-pill is-btn ${e.cls}" data-inv-type="${escapeHtml(e.t)}">${escapeHtml(e.t)} · <b>${e.q} ${escapeHtml(tr(lang, "pcs"))}</b></button>`)
               .join("")}</div>`
           : `<div class="bm-meta">${escapeHtml(tr(lang, "forecast_all_calm"))}</div>`
       }
@@ -2327,13 +2436,13 @@ class BatteryManagerCard extends HTMLElement {
     if (hasBuy || hasChg || plan30.length) {
       const pills = [
         ...Object.entries(summary.typesToBuy).map(
-          ([t, q]) => `<span class="bm-buy-pill buy-now" data-inv-type="${escapeHtml(t)}">🛒 ${escapeHtml(t)} · <b>${q} ${escapeHtml(tr(lang, "pcs"))}</b></span>`
+          ([t, q]) => `<button class="bm-buy-pill is-btn buy-now" data-inv-type="${escapeHtml(t)}">🛒 ${escapeHtml(t)} · <b>${q} ${escapeHtml(tr(lang, "pcs"))}</b></button>`
         ),
         ...Object.entries(summary.typesToCharge).map(
-          ([t, q]) => `<span class="bm-buy-pill chg-now" data-inv-type="${escapeHtml(t)}">⚡ ${escapeHtml(t)} · <b>${q} ${escapeHtml(tr(lang, "pcs"))}</b></span>`
+          ([t, q]) => `<button class="bm-buy-pill is-btn chg-now" data-inv-type="${escapeHtml(t)}">⚡ ${escapeHtml(t)} · <b>${q} ${escapeHtml(tr(lang, "pcs"))}</b></button>`
         ),
         ...plan30.map(
-          ([t, q]) => `<span class="bm-buy-pill plan-30d" data-inv-type="${escapeHtml(t)}">⏳ ${escapeHtml(t)} · <b>${q} ${escapeHtml(tr(lang, "pcs"))}</b></span>`
+          ([t, q]) => `<button class="bm-buy-pill is-btn plan-30d" data-inv-type="${escapeHtml(t)}">⏳ ${escapeHtml(t)} · <b>${q} ${escapeHtml(tr(lang, "pcs"))}</b></button>`
         )
       ].join("");
 
@@ -2375,14 +2484,14 @@ class BatteryManagerCard extends HTMLElement {
         </div>`
       : `<div class="bm-empty">${escapeHtml(tr(lang, "no_forecast_items"))}</div>`;
 
-    return `${actionHtml}<div class="bm-meta" style="padding:0 2px;">${escapeHtml(tr(lang, "inv_in_home"))} · ${escapeHtml(tr(lang, "inv_filter_tip"))}</div>${tilesHtml}`;
+    return `${actionHtml}<div class="bm-inv-hint">${escapeHtml(tr(lang, "inv_in_home"))} · ${escapeHtml(tr(lang, "inv_filter_tip"))}</div>${tilesHtml}`;
   }
 
   _renderMainListTab(summary, lang, onlyAttention) {
     const baseItems = onlyAttention
       ? summary.items.filter((i) => i.status !== "good")
       : summary.items;
-    const filtered = this._filterItems(baseItems);
+    const filtered = this._filterItems(baseItems, onlyAttention);
 
     let banner = "";
     if (onlyAttention) {
@@ -2390,10 +2499,18 @@ class BatteryManagerCard extends HTMLElement {
         return `<div class="bm-banner"><div class="bm-meta" style="text-align:center;">✅ ${escapeHtml(tr(lang, "att_all_good"))}</div></div>`;
       }
       const tags = [];
-      if (summary.lowDisposableCount > 0) tags.push(`<span class="bm-buy-pill buy-now">${escapeHtml(tr(lang, "att_banner_crit", summary.lowDisposableCount))}</span>`);
-      if (summary.needChargeCount > 0) tags.push(`<span class="bm-buy-pill chg-now">${escapeHtml(tr(lang, "att_banner_charge", summary.needChargeCount))}</span>`);
-      if (summary.offlineCount > 0) tags.push(`<span class="bm-buy-pill">${escapeHtml(tr(lang, "att_banner_offline", summary.offlineCount))}</span>`);
-      if (summary.staleCount > 0) tags.push(`<span class="bm-buy-pill plan-30d">${escapeHtml(tr(lang, "att_banner_stale", summary.staleCount))}</span>`);
+      if (summary.lowDisposableCount > 0) {
+        tags.push(`<button class="bm-buy-pill is-btn buy-now ${this._attSubFilter === "low_disp" ? "is-selected" : ""}" data-att-sub="low_disp">${escapeHtml(tr(lang, "att_banner_crit", summary.lowDisposableCount))}</button>`);
+      }
+      if (summary.needChargeCount > 0) {
+        tags.push(`<button class="bm-buy-pill is-btn chg-now ${this._attSubFilter === "charge" ? "is-selected" : ""}" data-att-sub="charge">${escapeHtml(tr(lang, "att_banner_charge", summary.needChargeCount))}</button>`);
+      }
+      if (summary.offlineCount > 0) {
+        tags.push(`<button class="bm-buy-pill is-btn ${this._attSubFilter === "offline" ? "is-selected" : ""}" data-att-sub="offline">${escapeHtml(tr(lang, "att_banner_offline", summary.offlineCount))}</button>`);
+      }
+      if (summary.staleCount > 0) {
+        tags.push(`<button class="bm-buy-pill is-btn plan-30d ${this._attSubFilter === "stale" ? "is-selected" : ""}" data-att-sub="stale">${escapeHtml(tr(lang, "att_banner_stale", summary.staleCount))}</button>`);
+      }
       if (tags.length) banner = `<div class="bm-tag-row">${tags.join("")}</div>`;
     }
 
@@ -2402,6 +2519,7 @@ class BatteryManagerCard extends HTMLElement {
     }
 
     const effGroupBy = onlyAttention ? (this._attGroupBy || "status") : this._groupBy;
+    const hideArea = effGroupBy === "area";
 
     if (effGroupBy === "flat") {
       const flatGroup = {
@@ -2410,12 +2528,12 @@ class BatteryManagerCard extends HTMLElement {
         icon: "mdi:format-list-bulleted",
         items: filtered
       };
-      return `${banner}<div class="bm-groups">${this._renderAccordionCard(flatGroup, lang, false)}</div>`;
+      return `${banner}<div class="bm-groups">${this._renderAccordionCard(flatGroup, lang, false, false)}</div>`;
     }
 
     const groups = this._buildGroups(filtered, effGroupBy, lang);
     return `${banner}<div class="bm-groups">${groups
-      .map((g) => this._renderAccordionCard(g, lang, false))
+      .map((g) => this._renderAccordionCard(g, lang, false, hideArea))
       .join("")}</div>`;
   }
 
@@ -2484,7 +2602,11 @@ class BatteryManagerCard extends HTMLElement {
         : summary.nearestEtaDays !== null && summary.nearestEtaDays <= 30
           ? "var(--bm-warn)"
           : "var(--bm-text)";
-    const attTotal = summary.totalProblems + summary.warningCount;
+    const probNum = summary.totalProblems;
+    const warnSuffix =
+      summary.warningCount > 0
+        ? `<span style="color:var(--bm-warn);font-size:10.5px;font-weight:600;margin-left:3px;">+${summary.warningCount}</span>`
+        : "";
 
     return `
       <div class="bm-hud">
@@ -2496,7 +2618,7 @@ class BatteryManagerCard extends HTMLElement {
           </div>
           <div class="bm-kpi" data-jump-tab="attention">
             <div class="bm-kpi-lbl">${escapeHtml(tr(lang, "hud_attention"))}</div>
-            <div class="bm-kpi-val" style="color:${attTotal > 0 ? "var(--bm-crit)" : "var(--bm-text)"}">${attTotal}</div>
+            <div class="bm-kpi-val" style="color:${probNum > 0 ? "var(--bm-crit)" : "var(--bm-text)"}">${probNum}${warnSuffix}</div>
           </div>
           <div class="bm-kpi" data-jump-tab="forecast">
             <div class="bm-kpi-lbl">${escapeHtml(tr(lang, "hud_next_replace"))}</div>
@@ -2570,7 +2692,11 @@ class BatteryManagerCard extends HTMLElement {
     ];
     if (summary.chargingCount > 0) subChunks.push(`⚡ ${summary.chargingCount}`);
     else if (summary.nearestEtaItem && summary.nearestEtaDays !== null && summary.nearestEtaDays <= 30) {
-      subChunks.push(tr(lang, "sub_next_eta", formatEtaBadge(lang, summary.nearestEtaItem.forecast)));
+      subChunks.push(
+        summary.nearestEtaDays <= 0
+          ? tr(lang, "eta_now")
+          : tr(lang, "sub_next_eta", formatEtaBadge(lang, summary.nearestEtaItem.forecast))
+      );
     }
 
     const nextEtaKpi =
@@ -2661,7 +2787,10 @@ class BatteryManagerCard extends HTMLElement {
         e.stopPropagation();
         const f = el.getAttribute("data-ring-filter") || el.getAttribute("data-kpi-filter") || "";
         this._statusFilter = this._statusFilter === f ? "" : f;
-        if (this._statusFilter && this._activeTab === "inventory") this._activeTab = "overview";
+        this._attSubFilter = "";
+        if (this._statusFilter && (this._activeTab === "inventory" || (this._statusFilter === "good" && this._activeTab === "attention"))) {
+          this._activeTab = "overview";
+        }
         this._render();
       });
     });
@@ -2685,12 +2814,22 @@ class BatteryManagerCard extends HTMLElement {
       });
     });
 
+    root.querySelectorAll("[data-att-sub]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const sub = btn.getAttribute("data-att-sub") || "";
+        this._attSubFilter = this._attSubFilter === sub ? "" : sub;
+        this._render();
+      });
+    });
+
     const clearFiltersBtn = root.querySelector("[data-clear-filters]");
     if (clearFiltersBtn) {
       clearFiltersBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         this._statusFilter = "";
         this._typeFilter = "";
+        this._attSubFilter = "";
         this._render();
       });
     }
@@ -2996,7 +3135,7 @@ class BatteryManagerBadge extends HTMLElement {
       charge_threshold: 15,
       warning_threshold: 35,
       stale_days: 5,
-      include_other_batteries: true,
+      include_other_batteries: false,
       enable_chemistry_estimate: true,
       ...config
     };
