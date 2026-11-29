@@ -1,12 +1,12 @@
 /**
- * Battery Manager Card & Header Badge — v2.0.0 (HA 2026.9+ Edition)
+ * Battery Manager Card & Header Badge — v4.0.0-beta.1 (HA 2026.9+ Edition)
  *
  * Registers:
  *   1. custom:battery-manager-card   (Origami HUD, Collapsible Lists, ETA Forecast & Live SVG Cells)
  *   2. custom:battery-manager-badge  (Compact Header Pill Badge)
  */
 
-const CARD_VERSION = "2.0.0";
+const CARD_VERSION = "4.0.0-beta.1";
 
 console.info(
   `%c ⚡ BATTERY-MANAGER-SUITE %c v${CARD_VERSION} `,
@@ -17,11 +17,11 @@ console.info(
 const I18N = {
   ru: {
     native_name: "Русский",
-    card_name: "Менеджер элементов питания",
-    card_desc: "Компактный энергетический HUD со свёрнутыми списками, прогнозом замены ETA и живыми SVG-ячейками",
+    card_name: "Менеджер батарей",
+    card_desc: "Компактный контроль батарей со свёрнутыми списками, прогнозом замены ETA и живыми SVG-ячейками",
     badge_name: "Батареи: Мини-бейдж",
-    badge_desc: "Компактная капсула здоровья батарей и ближайшего прогноза в шапку дашборда",
-    title_default: "Энергосистема устройств",
+    badge_desc: "Компактная капсула состояния батарей и ближайшего прогноза в шапку дашборда",
+    title_default: "Контроль батарей",
     sub_all_ok: "Все {0} в норме",
     sub_attention: "Внимание: {0}",
     sub_charging: "Зарядка: {0}",
@@ -126,11 +126,11 @@ const I18N = {
   },
   en: {
     native_name: "English",
-    card_name: "Battery Manager Card",
-    card_desc: "Compact Origami energy HUD with collapsed lists, ETA replacement forecast & live SVG battery cells",
+    card_name: "Battery Manager",
+    card_desc: "Compact Origami battery monitor with collapsed lists, ETA replacement forecast & live SVG cells",
     badge_name: "Batteries: Header Badge",
     badge_desc: "Compact battery health & upcoming replacement pill badge for dashboard headers",
-    title_default: "Device Power Grid",
+    title_default: "Battery Monitor",
     sub_all_ok: "All {0} healthy",
     sub_attention: "Attention: {0}",
     sub_charging: "Charging: {0}",
@@ -235,11 +235,11 @@ const I18N = {
   },
   de: {
     native_name: "Deutsch",
-    card_name: "Batterie-Manager-Karte",
-    card_desc: "Kompaktes Energie-HUD mit eingeklappten Listen, ETA-Wechselprognose & animierten SVG-Zellen",
+    card_name: "Batterie-Manager",
+    card_desc: "Kompakter Batterie-Monitor mit eingeklappten Listen, ETA-Wechselprognose & animierten SVG-Zellen",
     badge_name: "Batterien: Header-Badge",
     badge_desc: "Kompakte Batteriezustands- und Prognose-Pille für Dashboard-Kopfzeilen",
-    title_default: "Energie-Übersicht",
+    title_default: "Batterie-Monitor",
     sub_all_ok: "Alle {0} intakt",
     sub_attention: "Achtung: {0}",
     sub_charging: "Lädt: {0}",
@@ -345,10 +345,10 @@ const I18N = {
   es: {
     native_name: "Español",
     card_name: "Gestor de Baterías",
-    card_desc: "HUD energético compacto con listas plegadas, pronóstico ETA y celdas SVG animadas",
+    card_desc: "Control compacto de baterías con listas plegadas, pronóstico ETA y celdas SVG animadas",
     badge_name: "Baterías: Insignia",
     badge_desc: "Píldora compacta del estado y pronóstico de baterías para el encabezado",
-    title_default: "Red de Energía",
+    title_default: "Control de Baterías",
     sub_all_ok: "Los {0} en orden",
     sub_attention: "Atención: {0}",
     sub_charging: "Cargando: {0}",
@@ -454,10 +454,10 @@ const I18N = {
   fr: {
     native_name: "Français",
     card_name: "Gestionnaire de Batteries",
-    card_desc: "HUD énergétique compact avec listes pliées, prévision ETA et cellules SVG animées",
+    card_desc: "Suivi compact des batteries avec listes pliées, prévision ETA et cellules SVG animées",
     badge_name: "Batteries : Badge",
     badge_desc: "Pilule compacte d'état et de prévision des batteries pour l'en-tête",
-    title_default: "Réseau Énergétique",
+    title_default: "Suivi des Batteries",
     sub_all_ok: "Les {0} sont OK",
     sub_attention: "Attention : {0}",
     sub_charging: "En charge : {0}",
@@ -559,115 +559,6 @@ const I18N = {
     ed_badge_smart: "Intelligent (moyenne % ou alertes)",
     ed_badge_problems: "Alertes seules (masquer si 0)",
     ed_badge_forecast: "Prochain remplacement ETA"
-  },
-  uk: {
-    native_name: "Українська",
-    card_name: "Менеджер елементів живлення",
-    card_desc: "Компактний енергетичний HUD зі згорнутими списками, прогнозом заміни ETA та живими SVG-комірками",
-    badge_name: "Батареї: Міні-бейдж",
-    badge_desc: "Компактна капсула стану батарей і найближчого прогнозу в шапку дашборду",
-    title_default: "Енергосистема пристроїв",
-    sub_all_ok: "Усі {0} в нормі",
-    sub_attention: "Увага: {0}",
-    sub_charging: "Зарядка: {0}",
-    sub_next_eta: "Заміна ~{0}",
-    sub_avg: "Ø {0}%",
-    tab_overview: "Огляд",
-    tab_attention: "Увага",
-    tab_forecast: "Прогноз",
-    tab_inventory: "Склад",
-    hud_healthy: "У нормі",
-    hud_attention: "Увага",
-    hud_next_replace: "Найбл. заміна",
-    hud_none_soon: "> 30 дн.",
-    hud_filter_active: "Фільтр: {0} (скинути)",
-    search_ph: "Пошук: пристрій, кімната, тип...",
-    expand_all: "Розгорнути всі списки",
-    collapse_all: "Згорнути всі списки",
-    fold_card: "Згорнути / розгорнути картку",
-    grp_area: "Кімнати",
-    grp_status: "Статус",
-    grp_type: "Типи",
-    grp_flat: "Список",
-    area_unassigned: "Без кімнати",
-    standard_battery: "Вбудований АКБ",
-    st_good: "У нормі",
-    st_warning: "Скоро заміна",
-    st_critical: "Критично",
-    st_offline: "Немає зв'язку",
-    st_charging: "Заряджається",
-    devices_cnt: "{0} пристр.",
-    pcs: "шт.",
-    days_short: "дн.",
-    months_short: "міс.",
-    per_day: "%/дн.",
-    eta_now: "Час міняти",
-    eta_in_days: "~{0} дн.",
-    eta_in_months: "~{0} міс.",
-    eta_over_year: "> 1 року",
-    eta_no_data: "Збір історії",
-    eta_chem_hint: "≈ оцінка за типом",
-    eta_hist_hint: "за історією замін",
-    hz_urgent: "Терміново · до 7 днів",
-    hz_month: "Планово · 8–30 днів",
-    hz_safe: "Запас ходу · понад 30 днів",
-    forecast_summary_30d: "Прогноз закупівлі на 30 дн.",
-    forecast_all_calm: "У найближчі 30 днів замін не прогнозується",
-    no_forecast_items: "Недостатньо даних для розрахунку прогнозу",
-    att_all_good: "Усі елементи живлення працюють штатно",
-    att_banner_crit: "Розряджені: {0}",
-    att_banner_offline: "Офлайн: {0}",
-    att_banner_stale: "Зависли: {0}",
-    att_banner_charge: "На зарядку: {0}",
-    inv_to_charge: "Зарядити зараз (<{0}%)",
-    inv_to_buy_now: "Купити терміново (<{0}%)",
-    inv_to_buy_30d: "Знадобляться за 30 днів (прогноз)",
-    inv_all_stocked: "Термінових закупівель і заряджання не потрібно",
-    inv_in_home: "Парк елементів у домі",
-    inv_copy_btn: "Список покупок",
-    inv_copied: "Список покупок скопійовано в буфер",
-    inv_filter_tip: "Натисніть на плитку типу, щоб показати пристрої",
-    drw_type: "Форм-фактор",
-    drw_area: "Простір",
-    drw_replaced: "Заміна / зарядка",
-    drw_reported: "Звіт датчика",
-    drw_drain: "Темп розряду",
-    drw_eta: "Прогноз ресурсу",
-    drw_note: "Нотатка",
-    drw_history: "Графік HA",
-    drw_mark_replaced: "Оновити дату заміни",
-    drw_confirm: "Підтвердити ✓",
-    toast_replaced: "✓ Дату заміни/зарядки оновлено: {0}",
-    toast_replace_err: "Не вдалося викликати сервіс Battery Notes",
-    never_replaced: "Не вказана",
-    stale_ago: "{0} дн. тому",
-    ed_title: "Свій заголовок картки (необов'язково)",
-    ed_theme: "Фірмовий стиль оформлення",
-    ed_theme_prism: "Adaptive Prism — Авто Світла / Темна",
-    ed_theme_quartz: "Pearl Quartz — Світла порцелянова тема",
-    ed_theme_obsidian: "Obsidian Pulse — Темне матове скло",
-    ed_theme_titanium: "Titanium Silk — Спокійний мат (без розмиття)",
-    ed_display_mode: "Компактність при відкритті",
-    ed_mode_middle: "Мідл HUD (зведення + згорнуті списки)",
-    ed_mode_compact: "Капсула (1 тонкий рядок)",
-    ed_mode_smart: "Розумний (капсула в нормі → HUD при проблемах)",
-    ed_mode_expanded: "Розгорнутий вигляд",
-    ed_lists_collapsed: "Згортати акордеони списків за замовчуванням",
-    ed_group_by: "Групування пристроїв у списках",
-    ed_default_tab: "Стартова вкладка",
-    ed_threshold: "Поріг заміни батарейок (%)",
-    ed_charge_threshold: "Поріг зарядки акумуляторів (%)",
-    ed_warning_threshold: "Поріг попередження «Скоро» (%)",
-    ed_stale_days: "Днів без звіту до статусу «Завис» (0 = вимк)",
-    ed_include_other: "Показувати стандартні батареї HA без Battery Notes",
-    ed_chem_estimate: "Оціночний прогноз за хімією, якщо немає дати заміни",
-    ed_ambient_pulse: "Живе енергетичне світіння фону",
-    ed_hide_good: "Приховувати картку, якщо всі пристрої в нормі",
-    ed_lang: "Мова інтерфейсу картки",
-    ed_badge_mode: "Режим відображення міні-бейджа",
-    ed_badge_smart: "Розумний (середній заряд / проблеми)",
-    ed_badge_problems: "Лише проблеми (приховувати, якщо 0)",
-    ed_badge_forecast: "Найближчий прогноз заміни"
   }
 };
 
@@ -1188,7 +1079,7 @@ function renderHeaderOrbSvg(summary) {
 
 function renderInteractiveHudRing(summary, activeFilter, lang) {
   const total = Math.max(1, summary.items.length);
-  const r = 24;
+  const r = 21;
   const circ = 2 * Math.PI * r;
   const segments = [
     { key: "good", count: summary.goodCount, cls: "seg-good", title: tr(lang, "st_good") },
@@ -1201,15 +1092,15 @@ function renderInteractiveHudRing(summary, activeFilter, lang) {
   const arcs = segments
     .map((seg) => {
       const len = (seg.count / total) * circ;
-      const gap = segments.length > 1 ? Math.min(2.2, len * 0.25) : 0;
+      const gap = segments.length > 1 ? Math.min(2, len * 0.25) : 0;
       const draw = Math.max(1, len - gap);
       const isSelected = activeFilter === seg.key;
       const dimmed = activeFilter && !isSelected ? "is-dim" : "";
       const svgArc = `<circle class="bm-ring-seg ${seg.cls} ${isSelected ? "is-active" : ""} ${dimmed}"
-        data-ring-filter="${seg.key}" cx="31" cy="31" r="${r}" fill="none"
-        stroke-width="${isSelected ? "6.2" : "5"}" stroke-linecap="round"
+        data-ring-filter="${seg.key}" cx="27" cy="27" r="${r}" fill="none"
+        stroke-width="${isSelected ? "5.6" : "4.5"}" stroke-linecap="round"
         stroke-dasharray="${draw.toFixed(2)} ${circ.toFixed(2)}"
-        stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 31 31)">
+        stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 27 27)">
         <title>${escapeHtml(`${seg.title}: ${seg.count}`)}</title>
       </circle>`;
       offset += len;
@@ -1221,12 +1112,12 @@ function renderInteractiveHudRing(summary, activeFilter, lang) {
     ? segments.find((s) => s.key === activeFilter)?.count ?? summary.avgLevel
     : `${summary.avgLevel}%`;
   const centerSub = activeFilter
-    ? tr(lang, `st_${activeFilter}`).slice(0, 9)
+    ? tr(lang, `st_${activeFilter}`).slice(0, 8)
     : tr(lang, "devices_cnt", summary.items.length);
 
   return `<div class="bm-ring-wrap">
-    <svg class="bm-ring-svg" width="62" height="62" viewBox="0 0 62 62">
-      <circle cx="31" cy="31" r="${r}" fill="none" stroke="var(--bm-track)" stroke-width="5" />
+    <svg class="bm-ring-svg" width="54" height="54" viewBox="0 0 54 54">
+      <circle cx="27" cy="27" r="${r}" fill="none" stroke="var(--bm-track)" stroke-width="4.5" />
       ${arcs}
     </svg>
     <div class="bm-ring-center" ${activeFilter ? `data-ring-filter="${activeFilter}"` : ""}>
@@ -1447,7 +1338,7 @@ const CARD_STYLES_2 = `
     z-index: 2;
     display: grid;
     grid-template-rows: 1fr;
-    margin-top: 10px;
+    margin-top: 8px;
     opacity: 1;
     transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, margin-top 0.22s ease;
   }
@@ -1461,7 +1352,7 @@ const CARD_STYLES_2 = `
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
     min-width: 0;
   }
 
@@ -1469,16 +1360,16 @@ const CARD_STYLES_2 = `
   .bm-hud {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
-    border-radius: 16px;
+    gap: 9px;
+    padding: 6px 9px;
+    border-radius: 14px;
     background: var(--bm-tile);
     box-shadow: var(--bm-rim);
   }
   .bm-ring-wrap {
     position: relative;
-    width: 62px;
-    height: 62px;
+    width: 54px;
+    height: 54px;
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -1501,19 +1392,19 @@ const CARD_STYLES_2 = `
     text-align: center;
   }
   .bm-ring-center[data-ring-filter] { pointer-events: auto; cursor: pointer; }
-  .bm-ring-val { font-size: 13.5px; font-weight: 750; line-height: 1.05; font-variant-numeric: tabular-nums; }
-  .bm-ring-sub { font-size: 8.8px; color: var(--bm-sub); margin-top: 1px; max-width: 44px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bm-ring-val { font-size: 12.5px; font-weight: 750; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .bm-ring-sub { font-size: 8.4px; color: var(--bm-sub); margin-top: 1px; max-width: 40px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   .bm-kpi-grid {
     flex: 1;
     min-width: 0;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
+    gap: 5px;
   }
   .bm-kpi {
-    padding: 6px 8px;
-    border-radius: 12px;
+    padding: 5px 7px;
+    border-radius: 11px;
     background: var(--bm-pill);
     box-shadow: var(--bm-rim);
     cursor: pointer;
@@ -1522,15 +1413,15 @@ const CARD_STYLES_2 = `
   }
   .bm-kpi:hover { background: var(--bm-pill-hover); transform: translateY(-1px); }
   .bm-kpi.is-active { outline: 1.5px solid var(--bm-good); }
-  .bm-kpi-lbl { font-size: 9.8px; color: var(--bm-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .bm-kpi-val { font-size: 13.5px; font-weight: 700; margin-top: 2px; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bm-kpi-lbl { font-size: 9.5px; color: var(--bm-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bm-kpi-val { font-size: 13px; font-weight: 700; margin-top: 1px; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* Segmented Tabs */
   .bm-tabs {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 3px;
-    padding: 3px;
+    padding: 2.5px;
     border-radius: 999px;
     background: var(--bm-tile);
     box-shadow: var(--bm-rim);
@@ -1540,16 +1431,16 @@ const CARD_STYLES_2 = `
     background: transparent;
     color: var(--bm-sub);
     font-family: inherit;
-    font-size: 11px;
+    font-size: 10.8px;
     font-weight: 600;
-    height: 27px;
+    height: 25px;
     border-radius: 999px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 4px;
-    padding: 0 6px;
+    padding: 0 5px;
     min-width: 0;
     transition: background 0.16s ease, color 0.16s ease;
   }
@@ -1642,9 +1533,9 @@ const CARD_STYLES_3 = `
   }
 
   /* Origami Collapsible List Groups */
-  .bm-groups { display: flex; flex-direction: column; gap: 6px; }
+  .bm-groups { display: flex; flex-direction: column; gap: 5px; }
   .bm-group {
-    border-radius: 14px;
+    border-radius: 13px;
     background: var(--bm-tile);
     box-shadow: var(--bm-rim);
     overflow: hidden;
@@ -1652,8 +1543,8 @@ const CARD_STYLES_3 = `
   .bm-group-head {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 7px 10px;
+    gap: 7px;
+    padding: 5.5px 9px;
     cursor: pointer;
     user-select: none;
     transition: background 0.15s ease;
@@ -1900,12 +1791,13 @@ class BatteryManagerCard extends HTMLElement {
     this._config = {};
     this._hass = null;
     this._summary = null;
-    this._activeTab = "overview";
-    this._groupBy = "area";
+    this._activeTab = "attention";
+    this._groupBy = "status";
     this._manualFold = null;
     this._openGroups = new Set();
     this._statusFilter = "";
     this._typeFilter = "";
+    this._searchOpen = false;
     this._searchQuery = "";
     this._drawerEntity = "";
     this._confirmEntity = "";
@@ -1921,8 +1813,8 @@ class BatteryManagerCard extends HTMLElement {
       theme_preset: "prism_auto",
       display_mode: "middle",
       lists_collapsed: true,
-      group_by: "area",
-      default_tab: "overview",
+      group_by: "status",
+      default_tab: "attention",
       threshold: 20,
       charge_threshold: 15,
       warning_threshold: 35,
@@ -1949,8 +1841,8 @@ class BatteryManagerCard extends HTMLElement {
       theme_preset: "prism_auto",
       display_mode: legacyFolded || "middle",
       lists_collapsed: true,
-      group_by: "area",
-      default_tab: "overview",
+      group_by: "status",
+      default_tab: "attention",
       threshold: 20,
       charge_threshold: 15,
       warning_threshold: 35,
@@ -1963,9 +1855,9 @@ class BatteryManagerCard extends HTMLElement {
       ...config
     };
     this._activeTab = normalizeLegacyTab(this._config.default_tab);
-    this._groupBy = ["area", "status", "type", "flat"].includes(this._config.group_by)
+    this._groupBy = ["status", "area", "type", "flat"].includes(this._config.group_by)
       ? this._config.group_by
-      : "area";
+      : "status";
     this._manualFold = null;
     this._openGroups = new Set();
     this._lastSig = "";
@@ -2529,36 +2421,61 @@ class BatteryManagerCard extends HTMLElement {
       .join("")}</div>`;
   }
 
-  _renderToolbarHtml(lang) {
+  _renderToolbarHtml(summary, lang) {
     if (this._activeTab === "inventory") return "";
+    const hasFilter = Boolean(this._statusFilter || this._typeFilter);
+    if (
+      this._activeTab === "attention" &&
+      summary.totalProblems === 0 &&
+      summary.warningCount === 0 &&
+      !this._searchOpen &&
+      !this._searchQuery &&
+      !hasFilter
+    ) {
+      return "";
+    }
+
     const anyGroupOpen = this._openGroups.size > 0;
-    const filterChipHtml =
-      this._statusFilter || this._typeFilter
-        ? `<button class="bm-chip filter-reset" data-clear-filters="1">
-            ✕ ${escapeHtml(tr(lang, "hud_filter_active", this._typeFilter || tr(lang, `st_${this._statusFilter}`)))}
-          </button>`
+    const isSearchVisible = this._searchOpen || Boolean(this._searchQuery);
+
+    const filterChipHtml = hasFilter
+      ? `<button class="bm-chip filter-reset" data-clear-filters="1">
+          ✕ ${escapeHtml(tr(lang, "hud_filter_active", this._typeFilter || tr(lang, `st_${this._statusFilter}`)))}
+        </button>`
+      : "";
+
+    const chips =
+      this._activeTab !== "forecast"
+        ? ["status", "area", "type", "flat"]
+            .map(
+              (g) =>
+                `<button class="bm-chip ${this._groupBy === g ? "active" : ""}" data-grp-mode="${g}">${escapeHtml(tr(lang, `grp_${g}`))}</button>`
+            )
+            .join("")
         : "";
 
-    const searchHtml = `<div class="bm-toolbar">
-      <div class="bm-search">
-        <ha-icon icon="mdi:magnify"></ha-icon>
-        <input id="bmSearchInput" type="text" value="${escapeHtml(this._searchQuery)}" placeholder="${escapeHtml(tr(lang, "search_ph"))}" />
-        ${this._searchQuery ? `<button class="bm-clear-btn" data-clear-search="1"><ha-icon icon="mdi:close-circle"></ha-icon></button>` : ""}
-      </div>
-      <button class="bm-pill icon-only" data-toggle-all-groups="1" title="${escapeHtml(tr(lang, anyGroupOpen ? "collapse_all" : "expand_all"))}">
-        <ha-icon icon="${anyGroupOpen ? "mdi:unfold-less-horizontal" : "mdi:unfold-more-horizontal"}"></ha-icon>
+    const actionsHtml = `<div class="bm-chips" style="margin-left:auto;">
+      <button class="bm-chip ${isSearchVisible ? "active" : ""}" data-toggle-search="1" title="${escapeHtml(tr(lang, "search_ph"))}">
+        <ha-icon icon="mdi:magnify" style="--mdc-icon-size:13px;"></ha-icon>
+      </button>
+      <button class="bm-chip" data-toggle-all-groups="1" title="${escapeHtml(tr(lang, anyGroupOpen ? "collapse_all" : "expand_all"))}">
+        <ha-icon icon="${anyGroupOpen ? "mdi:unfold-less-horizontal" : "mdi:unfold-more-horizontal"}" style="--mdc-icon-size:14px;"></ha-icon>
       </button>
     </div>`;
 
-    if (this._activeTab === "forecast") {
-      return filterChipHtml ? `${searchHtml}<div class="bm-grp-bar">${filterChipHtml}</div>` : searchHtml;
-    }
+    const barHtml = `<div class="bm-grp-bar"><div class="bm-chips">${chips}${filterChipHtml}</div>${actionsHtml}</div>`;
 
-    const chips = ["area", "status", "type", "flat"]
-      .map((g) => `<button class="bm-chip ${this._groupBy === g ? "active" : ""}" data-grp-mode="${g}">${escapeHtml(tr(lang, `grp_${g}`))}</button>`)
-      .join("");
+    const searchHtml = isSearchVisible
+      ? `<div class="bm-toolbar">
+          <div class="bm-search">
+            <ha-icon icon="mdi:magnify"></ha-icon>
+            <input id="bmSearchInput" type="text" value="${escapeHtml(this._searchQuery)}" placeholder="${escapeHtml(tr(lang, "search_ph"))}" />
+            ${this._searchQuery ? `<button class="bm-clear-btn" data-clear-search="1"><ha-icon icon="mdi:close-circle"></ha-icon></button>` : ""}
+          </div>
+        </div>`
+      : "";
 
-    return `${searchHtml}<div class="bm-grp-bar"><div class="bm-chips">${chips}</div>${filterChipHtml}</div>`;
+    return `${barHtml}${searchHtml}`;
   }
 
   _renderHudAndTabsHtml(summary, lang, nextEtaKpi) {
@@ -2589,8 +2506,8 @@ class BatteryManagerCard extends HTMLElement {
         </div>
       </div>
       <div class="bm-tabs">
-        <button class="bm-tab ${this._activeTab === "overview" ? "active" : ""}" data-tab="overview"><ha-icon icon="mdi:view-grid-outline"></ha-icon><span class="t-lbl">${escapeHtml(tr(lang, "tab_overview"))}</span></button>
         <button class="bm-tab ${this._activeTab === "attention" ? "active" : ""}" data-tab="attention"><ha-icon icon="mdi:alert-octagon-outline"></ha-icon><span class="t-lbl">${escapeHtml(tr(lang, "tab_attention"))}</span>${summary.totalProblems > 0 ? `<span class="bm-tab-badge">${summary.totalProblems}</span>` : ""}</button>
+        <button class="bm-tab ${this._activeTab === "overview" ? "active" : ""}" data-tab="overview"><ha-icon icon="mdi:view-grid-outline"></ha-icon><span class="t-lbl">${escapeHtml(tr(lang, "tab_overview"))}</span></button>
         <button class="bm-tab ${this._activeTab === "forecast" ? "active" : ""}" data-tab="forecast"><ha-icon icon="mdi:timeline-clock-outline"></ha-icon><span class="t-lbl">${escapeHtml(tr(lang, "tab_forecast"))}</span></button>
         <button class="bm-tab ${this._activeTab === "inventory" ? "active" : ""}" data-tab="inventory"><ha-icon icon="mdi:package-variant-closed"></ha-icon><span class="t-lbl">${escapeHtml(tr(lang, "tab_inventory"))}</span></button>
       </div>
@@ -2697,7 +2614,7 @@ class BatteryManagerCard extends HTMLElement {
         <div class="bm-fold ${isFolded ? "folded" : ""}">
           <div class="bm-fold-inner">
             ${this._renderHudAndTabsHtml(summary, lang, nextEtaKpi)}
-            ${this._renderToolbarHtml(lang)}
+            ${this._renderToolbarHtml(summary, lang)}
             ${tabBodyHtml}
             ${this._toast ? `<div class="bm-toast">${escapeHtml(this._toast)}</div>` : ""}
           </div>
@@ -2769,6 +2686,19 @@ class BatteryManagerCard extends HTMLElement {
         this._statusFilter = "";
         this._typeFilter = "";
         this._render();
+      });
+    }
+
+    const toggleSearchBtn = root.querySelector("[data-toggle-search]");
+    if (toggleSearchBtn) {
+      toggleSearchBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this._searchOpen = !this._searchOpen;
+        if (!this._searchOpen) this._searchQuery = "";
+        this._render();
+        if (this._searchOpen) {
+          this.shadowRoot?.querySelector("#bmSearchInput")?.focus();
+        }
       });
     }
 
@@ -2876,7 +2806,8 @@ class BatteryManagerCard extends HTMLElement {
 
   getCardSize() {
     if (this._summary && this._isCardFolded(this._summary)) return 1;
-    return this._openGroups.size > 0 ? 5 : 3;
+    if (this._activeTab === "attention" && this._summary && this._summary.totalProblems === 0 && this._summary.warningCount === 0) return 2;
+    return this._openGroups.size > 0 ? 4 : 3;
   }
 
   getGridOptions() {
@@ -2951,8 +2882,8 @@ function buildBatteryCardConfigForm() {
         select: {
           mode: "dropdown",
           options: [
-            { value: "area", label: tr(lang, "grp_area") },
             { value: "status", label: tr(lang, "grp_status") },
+            { value: "area", label: tr(lang, "grp_area") },
             { value: "type", label: tr(lang, "grp_type") },
             { value: "flat", label: tr(lang, "grp_flat") }
           ]
@@ -2965,8 +2896,8 @@ function buildBatteryCardConfigForm() {
         select: {
           mode: "dropdown",
           options: [
-            { value: "overview", label: tr(lang, "tab_overview") },
             { value: "attention", label: tr(lang, "tab_attention") },
+            { value: "overview", label: tr(lang, "tab_overview") },
             { value: "forecast", label: tr(lang, "tab_forecast") },
             { value: "inventory", label: tr(lang, "tab_inventory") }
           ]

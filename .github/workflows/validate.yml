@@ -1,0 +1,79 @@
+name: Validate
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  forgejo-validate:
+    name: Local Forgejo JS & i18n Validate
+    if: github.server_url != 'https://github.com'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository (Forgejo)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SERVER_URL="${GITHUB_SERVER_URL/http:\/\/server:3000/http:\/\/192.168.1.9:3100}"
+          AUTH_URL=$(echo "$SERVER_URL" | sed "s#://#://oauth2:${GH_TOKEN}@#")
+          rm -rf ./* ./.[!.]* 2>/dev/null || true
+          git init .
+          git remote add origin "${AUTH_URL}/${GITHUB_REPOSITORY}.git"
+          git fetch --depth=1 origin "${GITHUB_SHA}"
+          git checkout -f FETCH_HEAD
+
+      - name: Check JS Syntax, hacs.json & 5-Language i18n Parity
+        run: |
+          node --check battery-manager-card.js
+          node -e '
+            const fs = require("fs");
+            const vm = require("vm");
+            const assert = require("assert");
+            const hacs = JSON.parse(fs.readFileSync("hacs.json", "utf8"));
+            assert.strictEqual(hacs.filename, "battery-manager-card.js");
+            const ctx = {
+              console: { info: () => {} },
+              HTMLElement: class {},
+              customElements: { get: () => null, define: () => {} },
+              window: { customCards: [], customBadges: [] },
+              navigator: { language: "en" },
+              document: { querySelector: () => null }
+            };
+            vm.createContext(ctx);
+            vm.runInContext(fs.readFileSync("battery-manager-card.js", "utf8") + "\n;globalThis.__I18N = I18N;", ctx);
+            const langs = Object.keys(ctx.__I18N);
+            assert.deepStrictEqual(langs, ["ru", "en", "de", "es", "fr"]);
+            const base = Object.keys(ctx.__I18N.ru).sort();
+            for (const l of langs) {
+              assert.deepStrictEqual(Object.keys(ctx.__I18N[l]).sort(), base, "Mismatch in " + l);
+            }
+            console.log("Validated OK:", langs.join(","), base.length, "keys");
+          '
+
+  js-validate:
+    name: JS & i18n Validation
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check JS Syntax & hacs.json
+        run: |
+          node --check battery-manager-card.js
+          node -e 'JSON.parse(require("fs").readFileSync("hacs.json", "utf8"))'
+
+  hacs:
+    name: HACS Plugin Validation
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hacs/action@main
+        with:
+          category: plugin
