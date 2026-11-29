@@ -1,12 +1,12 @@
 /**
- * Battery Manager Card & Header Badge — v2.0.0-beta.1 (HA 2026.9+ Edition)
+ * Battery Manager Card & Header Badge — v2.0.0 (HA 2026.9+ Edition)
  *
  * Registers:
  *   1. custom:battery-manager-card   (Origami HUD, Collapsible Lists, ETA Forecast & Live SVG Cells)
  *   2. custom:battery-manager-badge  (Compact Header Pill Badge)
  */
 
-const CARD_VERSION = "2.0.0-beta.1";
+const CARD_VERSION = "2.0.0";
 
 console.info(
   `%c ⚡ BATTERY-MANAGER-SUITE %c v${CARD_VERSION} `,
