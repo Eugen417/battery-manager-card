@@ -1,12 +1,12 @@
 /**
- * Battery Manager Card & Header Badge — v4.0.0-beta.1 (HA 2026.9+ Edition)
+ * Battery Manager Card & Header Badge — v2.0.0-beta.1 (HA 2026.9+ Edition)
  *
  * Registers:
  *   1. custom:battery-manager-card   (Origami HUD, Collapsible Lists, ETA Forecast & Live SVG Cells)
  *   2. custom:battery-manager-badge  (Compact Header Pill Badge)
  */
 
-const CARD_VERSION = "4.0.0-beta.1";
+const CARD_VERSION = "2.0.0-beta.1";
 
 console.info(
   `%c ⚡ BATTERY-MANAGER-SUITE %c v${CARD_VERSION} `,
@@ -25,7 +25,7 @@ const I18N = {
     sub_all_ok: "Все {0} в норме",
     sub_attention: "Внимание: {0}",
     sub_charging: "Зарядка: {0}",
-    sub_next_eta: "Замена ~{0}",
+    sub_next_eta: "Замена {0}",
     sub_avg: "Ø {0}%",
     tab_overview: "Обзор",
     tab_attention: "Внимание",
@@ -134,7 +134,7 @@ const I18N = {
     sub_all_ok: "All {0} healthy",
     sub_attention: "Attention: {0}",
     sub_charging: "Charging: {0}",
-    sub_next_eta: "Next ~{0}",
+    sub_next_eta: "Next {0}",
     sub_avg: "Ø {0}%",
     tab_overview: "Overview",
     tab_attention: "Attention",
@@ -243,7 +243,7 @@ const I18N = {
     sub_all_ok: "Alle {0} intakt",
     sub_attention: "Achtung: {0}",
     sub_charging: "Lädt: {0}",
-    sub_next_eta: "Wechsel ~{0}",
+    sub_next_eta: "Wechsel {0}",
     sub_avg: "Ø {0}%",
     tab_overview: "Übersicht",
     tab_attention: "Achtung",
@@ -352,7 +352,7 @@ const I18N = {
     sub_all_ok: "Los {0} en orden",
     sub_attention: "Atención: {0}",
     sub_charging: "Cargando: {0}",
-    sub_next_eta: "Cambio ~{0}",
+    sub_next_eta: "Cambio {0}",
     sub_avg: "Ø {0}%",
     tab_overview: "Resumen",
     tab_attention: "Atención",
@@ -461,7 +461,7 @@ const I18N = {
     sub_all_ok: "Les {0} sont OK",
     sub_attention: "Attention : {0}",
     sub_charging: "En charge : {0}",
-    sub_next_eta: "Rempl. ~{0}",
+    sub_next_eta: "Rempl. {0}",
     sub_avg: "Ø {0}%",
     tab_overview: "Aperçu",
     tab_attention: "Attention",
@@ -1431,7 +1431,7 @@ const CARD_STYLES_2 = `
     background: transparent;
     color: var(--bm-sub);
     font-family: inherit;
-    font-size: 10.8px;
+    font-size: 10.5px;
     font-weight: 600;
     height: 25px;
     border-radius: 999px;
@@ -1439,12 +1439,12 @@ const CARD_STYLES_2 = `
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    padding: 0 5px;
+    gap: 3px;
+    padding: 0 3px;
     min-width: 0;
     transition: background 0.16s ease, color 0.16s ease;
   }
-  .bm-tab ha-icon { --mdc-icon-size: 14px; flex-shrink: 0; }
+  .bm-tab ha-icon { --mdc-icon-size: 13px; flex-shrink: 0; }
   .bm-tab span.t-lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bm-tab.active {
     background: var(--bm-seg-active);
@@ -1793,6 +1793,7 @@ class BatteryManagerCard extends HTMLElement {
     this._summary = null;
     this._activeTab = "attention";
     this._groupBy = "status";
+    this._attGroupBy = "status";
     this._manualFold = null;
     this._openGroups = new Set();
     this._statusFilter = "";
@@ -1858,6 +1859,7 @@ class BatteryManagerCard extends HTMLElement {
     this._groupBy = ["status", "area", "type", "flat"].includes(this._config.group_by)
       ? this._config.group_by
       : "status";
+    this._attGroupBy = "status";
     this._manualFold = null;
     this._openGroups = new Set();
     this._lastSig = "";
@@ -2170,7 +2172,7 @@ class BatteryManagerCard extends HTMLElement {
         <div class="bm-right">
           ${
             fc?.hasForecast && it.status !== "offline"
-              ? `<span class="bm-eta-tag ${etaTone}" data-drawer-eid="${escapeHtml(it.entity_id)}" title="${escapeHtml(tr(lang, fc.source === "history" ? "eta_hist_hint" : "eta_chem_hint"))}">${fc.source === "chemistry" && fc.daysToThreshold > 0 ? "≈" : ""}${escapeHtml(etaStr)}</span>`
+              ? `<span class="bm-eta-tag ${etaTone}" data-drawer-eid="${escapeHtml(it.entity_id)}" title="${escapeHtml(tr(lang, fc.source === "history" ? "eta_hist_hint" : "eta_chem_hint"))}">${escapeHtml(fc.source === "chemistry" && fc.daysToThreshold > 0 ? (etaStr.startsWith("~") ? `≈ ${etaStr.slice(1)}` : `≈ ${etaStr}`) : etaStr)}</span>`
               : `<button class="bm-mini-act" data-drawer-eid="${escapeHtml(it.entity_id)}">i</button>`
           }
           ${quickReplaceBtn}
@@ -2399,11 +2401,7 @@ class BatteryManagerCard extends HTMLElement {
       return `${banner}<div class="bm-empty">${escapeHtml(tr(lang, "att_all_good"))}</div>`;
     }
 
-    const effGroupBy = this._groupBy === "flat"
-      ? "flat"
-      : onlyAttention && this._groupBy === "area" && filtered.length <= 5
-        ? "status"
-        : this._groupBy;
+    const effGroupBy = onlyAttention ? (this._attGroupBy || "status") : this._groupBy;
 
     if (effGroupBy === "flat") {
       const flatGroup = {
@@ -2437,6 +2435,7 @@ class BatteryManagerCard extends HTMLElement {
 
     const anyGroupOpen = this._openGroups.size > 0;
     const isSearchVisible = this._searchOpen || Boolean(this._searchQuery);
+    const activeGrp = this._activeTab === "attention" ? (this._attGroupBy || "status") : this._groupBy;
 
     const filterChipHtml = hasFilter
       ? `<button class="bm-chip filter-reset" data-clear-filters="1">
@@ -2449,7 +2448,7 @@ class BatteryManagerCard extends HTMLElement {
         ? ["status", "area", "type", "flat"]
             .map(
               (g) =>
-                `<button class="bm-chip ${this._groupBy === g ? "active" : ""}" data-grp-mode="${g}">${escapeHtml(tr(lang, `grp_${g}`))}</button>`
+                `<button class="bm-chip ${activeGrp === g ? "active" : ""}" data-grp-mode="${g}">${escapeHtml(tr(lang, `grp_${g}`))}</button>`
             )
             .join("")
         : "";
@@ -2671,7 +2670,14 @@ class BatteryManagerCard extends HTMLElement {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         const mode = btn.getAttribute("data-grp-mode");
-        if (mode && mode !== this._groupBy) {
+        if (!mode) return;
+        if (this._activeTab === "attention") {
+          if (mode !== this._attGroupBy) {
+            this._attGroupBy = mode;
+            this._openGroups.clear();
+            this._render();
+          }
+        } else if (mode !== this._groupBy) {
           this._groupBy = mode;
           this._openGroups.clear();
           this._render();

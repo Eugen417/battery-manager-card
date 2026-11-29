@@ -1,12 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="212" height="28" role="img" aria-label="PRE-RELEASE: V4.0.0-BETA.1">
-  <title>PRE-RELEASE: V4.0.0-BETA.1</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="212" height="28" role="img" aria-label="PRE-RELEASE: V2.0.0-BETA.1">
+  <title>PRE-RELEASE: V2.0.0-BETA.1</title>
   <g shape-rendering="crispEdges">
     <rect width="98" height="28" fill="#555"/>
     <rect x="98" width="114" height="28" fill="#F59E0B"/>
   </g>
   <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="100">
     <text transform="scale(.1)" x="490" y="175" textLength="740" fill="#fff">PRE-RELEASE</text>
-    <text transform="scale(.1)" x="1550" y="175" textLength="900" fill="#fff" font-weight="bold">V4.0.0-BETA.1</text>
+    <text transform="scale(.1)" x="1550" y="175" textLength="900" fill="#fff" font-weight="bold">V2.0.0-BETA.1</text>
   </g>
 </svg>
+
 
