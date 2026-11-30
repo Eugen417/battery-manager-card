@@ -1,12 +1,12 @@
 /**
- * Battery Manager Card & Header Badge — v2.0.5 (HA 2026.9+ Edition)
+ * Battery Manager Card & Header Badge — v2.0.6b1 (HA 2026.9+ Edition)
  *
  * Registers:
  *   1. custom:battery-manager-card   (Origami HUD, Collapsible Lists, ETA Forecast & Live SVG Cells)
  *   2. custom:battery-manager-badge  (Compact Header Pill Badge)
  */
 
-const CARD_VERSION = "2.0.5";
+const CARD_VERSION = "2.0.6b1";
 const BADGE_THROTTLE_MS = 1200;
 
 console.info(
@@ -27,6 +27,9 @@ const I18N = {
     sub_attention: "Внимание: {0}",
     sub_charging: "Зарядка: {0}",
     sub_next_eta: "Замена {0}",
+    sub_next_charge: "К зарядке {0}",
+    sub_urgent_replace: "Срочно заменить",
+    sub_urgent_charge: "⚡ Срочно зарядить",
     sub_avg: "Ø {0}%",
     tab_overview: "Обзор",
     tab_attention: "Внимание",
@@ -35,6 +38,7 @@ const I18N = {
     hud_healthy: "В норме",
     hud_attention: "Внимание",
     hud_next_replace: "Замена",
+    hud_next_charge: "К зарядке",
     hud_none_soon: "> 30 дн.",
     hud_filter_active: "Фильтр: {0} (сбросить)",
     search_ph: "Поиск: устройство, комната, тип...",
@@ -49,7 +53,10 @@ const I18N = {
     rechargeable_type: "Аккумулятор",
     st_good: "В норме",
     st_warning: "Скоро замена",
+    st_warn_charge: "Скоро на зарядку",
     st_critical: "Критично",
+    st_need_replace: "Требуют замены",
+    st_need_charge: "Требуют зарядки",
     st_offline: "Нет связи / завис",
     st_charging: "Заряжается",
     devices_cnt: "{0} устр.",
@@ -58,6 +65,8 @@ const I18N = {
     months_short: "мес.",
     per_day: "%/дн.",
     eta_now: "Срочно",
+    eta_replace_now: "Заменить",
+    eta_charge_now: "⚡ Зарядить",
     eta_in_days: "~{0} дн.",
     eta_in_months: "~{0} мес.",
     eta_over_year: "> 1 года",
@@ -71,7 +80,7 @@ const I18N = {
     forecast_all_calm: "В ближайшие 30 дней замен не прогнозируется",
     no_forecast_items: "Недостаточно данных для расчёта прогноза",
     att_all_good: "Все элементы питания работают штатно",
-    att_banner_crit: "Разряжены: {0}",
+    att_banner_crit: "На замену: {0}",
     att_banner_offline: "Нет связи: {0}",
     att_banner_stale: "Зависли: {0}",
     att_banner_charge: "На зарядку: {0}",
@@ -89,15 +98,18 @@ const I18N = {
     inv_filter_tip: "Нажмите на плитку типа, чтобы показать устройства",
     drw_type: "Форм-фактор",
     drw_area: "Пространство",
-    drw_replaced: "Замена / зарядка",
+    drw_replaced: "Последняя замена",
+    drw_charged: "Последняя зарядка",
     drw_reported: "Отчёт датчика",
     drw_drain: "Темп разряда",
     drw_eta: "Прогноз ресурса",
     drw_note: "Заметка",
     drw_history: "График HA",
     drw_mark_replaced: "Обновить дату замены",
+    drw_mark_charged: "Отметить зарядку",
     drw_confirm: "Подтвердить ✓",
-    toast_replaced: "✓ Дата замены/зарядки обновлена: {0}",
+    toast_replaced: "✓ Дата замены обновлена: {0}",
+    toast_charged: "✓ Дата зарядки обновлена: {0}",
     toast_replace_err: "Не удалось вызвать сервис Battery Notes",
     never_replaced: "Не указана",
     stale_ago: "{0} дн. назад",
@@ -141,6 +153,9 @@ const I18N = {
     sub_attention: "Attention: {0}",
     sub_charging: "Charging: {0}",
     sub_next_eta: "Next {0}",
+    sub_next_charge: "Charge {0}",
+    sub_urgent_replace: "Replace now",
+    sub_urgent_charge: "⚡ Recharge now",
     sub_avg: "Ø {0}%",
     tab_overview: "Overview",
     tab_attention: "Attention",
@@ -149,6 +164,7 @@ const I18N = {
     hud_healthy: "Healthy",
     hud_attention: "Attention",
     hud_next_replace: "Next ETA",
+    hud_next_charge: "Next charge",
     hud_none_soon: "> 30 d.",
     hud_filter_active: "Filter: {0} (clear)",
     search_ph: "Search device, room or cell type...",
@@ -163,7 +179,10 @@ const I18N = {
     rechargeable_type: "Rechargeable",
     st_good: "Healthy",
     st_warning: "Replace soon",
+    st_warn_charge: "Charge soon",
     st_critical: "Critical",
+    st_need_replace: "Need replacement",
+    st_need_charge: "Need charging",
     st_offline: "Offline / Stale",
     st_charging: "Charging",
     devices_cnt: "{0} dev.",
@@ -172,6 +191,8 @@ const I18N = {
     months_short: "mo.",
     per_day: "%/d",
     eta_now: "Now",
+    eta_replace_now: "Replace",
+    eta_charge_now: "⚡ Recharge",
     eta_in_days: "~{0} d.",
     eta_in_months: "~{0} mo.",
     eta_over_year: "> 1 yr",
@@ -185,7 +206,7 @@ const I18N = {
     forecast_all_calm: "No battery replacements predicted in the next 30 days",
     no_forecast_items: "Not enough telemetry to estimate battery runway",
     att_all_good: "All battery-powered devices are healthy",
-    att_banner_crit: "Low: {0}",
+    att_banner_crit: "Replace: {0}",
     att_banner_offline: "Offline: {0}",
     att_banner_stale: "Stale: {0}",
     att_banner_charge: "Charge: {0}",
@@ -204,14 +225,17 @@ const I18N = {
     drw_type: "Cell format",
     drw_area: "Area",
     drw_replaced: "Last replaced",
+    drw_charged: "Last charged",
     drw_reported: "Last report",
     drw_drain: "Drain rate",
     drw_eta: "Est. runway",
     drw_note: "Note",
     drw_history: "HA History",
     drw_mark_replaced: "Mark replaced today",
+    drw_mark_charged: "Mark charged today",
     drw_confirm: "Confirm ✓",
     toast_replaced: "✓ Replacement date updated: {0}",
+    toast_charged: "✓ Charge date updated: {0}",
     toast_replace_err: "Failed to call Battery Notes service",
     never_replaced: "Not recorded",
     stale_ago: "{0} d. ago",
@@ -255,6 +279,9 @@ const I18N = {
     sub_attention: "Achtung: {0}",
     sub_charging: "Lädt: {0}",
     sub_next_eta: "Wechsel {0}",
+    sub_next_charge: "Laden {0}",
+    sub_urgent_replace: "Sofort wechseln",
+    sub_urgent_charge: "⚡ Jetzt laden",
     sub_avg: "Ø {0}%",
     tab_overview: "Übersicht",
     tab_attention: "Achtung",
@@ -263,6 +290,7 @@ const I18N = {
     hud_healthy: "Intakt",
     hud_attention: "Achtung",
     hud_next_replace: "Wechsel",
+    hud_next_charge: "Aufladen",
     hud_none_soon: "> 30 T.",
     hud_filter_active: "Filter: {0} (löschen)",
     search_ph: "Gerät, Raum oder Zelltyp suchen...",
@@ -277,7 +305,10 @@ const I18N = {
     rechargeable_type: "Akku",
     st_good: "In Ordnung",
     st_warning: "Bald wechseln",
+    st_warn_charge: "Bald laden",
     st_critical: "Kritisch",
+    st_need_replace: "Wechsel nötig",
+    st_need_charge: "Aufladen nötig",
     st_offline: "Offline / Inaktiv",
     st_charging: "Wird geladen",
     devices_cnt: "{0} Ger.",
@@ -286,6 +317,8 @@ const I18N = {
     months_short: "Mon.",
     per_day: "%/T",
     eta_now: "Sofort",
+    eta_replace_now: "Wechseln",
+    eta_charge_now: "⚡ Laden",
     eta_in_days: "~{0} T.",
     eta_in_months: "~{0} Mon.",
     eta_over_year: "> 1 J.",
@@ -299,7 +332,7 @@ const I18N = {
     forecast_all_calm: "Keine Batteriewechsel in den nächsten 30 Tagen prognostiziert",
     no_forecast_items: "Nicht genügend Daten für eine Laufzeitprognose",
     att_all_good: "Alle batteriebetriebenen Geräte arbeiten normal",
-    att_banner_crit: "Schwach: {0}",
+    att_banner_crit: "Wechseln: {0}",
     att_banner_offline: "Offline: {0}",
     att_banner_stale: "Inaktiv: {0}",
     att_banner_charge: "Laden: {0}",
@@ -318,14 +351,17 @@ const I18N = {
     drw_type: "Zellformat",
     drw_area: "Bereich",
     drw_replaced: "Letzter Wechsel",
+    drw_charged: "Zuletzt geladen",
     drw_reported: "Letzte Meldung",
     drw_drain: "Verbrauch",
     drw_eta: "Restlaufzeit",
     drw_note: "Notiz",
     drw_history: "HA-Verlauf",
     drw_mark_replaced: "Wechsel heute speichern",
+    drw_mark_charged: "Ladung heute speichern",
     drw_confirm: "Bestätigen ✓",
     toast_replaced: "✓ Wechseldatum aktualisiert: {0}",
+    toast_charged: "✓ Ladedatum aktualisiert: {0}",
     toast_replace_err: "Battery-Notes-Dienst konnte nicht aufgerufen werden",
     never_replaced: "Nicht erfasst",
     stale_ago: "vor {0} T.",
@@ -369,6 +405,9 @@ const I18N = {
     sub_attention: "Atención: {0}",
     sub_charging: "Cargando: {0}",
     sub_next_eta: "Cambio {0}",
+    sub_next_charge: "Carga {0}",
+    sub_urgent_replace: "Cambiar ya",
+    sub_urgent_charge: "⚡ Cargar ya",
     sub_avg: "Ø {0}%",
     tab_overview: "Resumen",
     tab_attention: "Atención",
@@ -377,6 +416,7 @@ const I18N = {
     hud_healthy: "En orden",
     hud_attention: "Atención",
     hud_next_replace: "Cambio",
+    hud_next_charge: "Recarga",
     hud_none_soon: "> 30 d.",
     hud_filter_active: "Filtro: {0} (limpiar)",
     search_ph: "Buscar dispositivo, área o tipo...",
@@ -391,7 +431,10 @@ const I18N = {
     rechargeable_type: "Recargable",
     st_good: "En orden",
     st_warning: "Cambiar pronto",
+    st_warn_charge: "Cargar pronto",
     st_critical: "Crítico",
+    st_need_replace: "Requieren cambio",
+    st_need_charge: "Requieren carga",
     st_offline: "Sin conexión",
     st_charging: "Cargando",
     devices_cnt: "{0} disp.",
@@ -400,6 +443,8 @@ const I18N = {
     months_short: "mes.",
     per_day: "%/d",
     eta_now: "Ya",
+    eta_replace_now: "Cambiar",
+    eta_charge_now: "⚡ Cargar",
     eta_in_days: "~{0} d.",
     eta_in_months: "~{0} mes.",
     eta_over_year: "> 1 año",
@@ -413,7 +458,7 @@ const I18N = {
     forecast_all_calm: "No se prevén reemplazos en los próximos 30 días",
     no_forecast_items: "Datos insuficientes para calcular pronóstico",
     att_all_good: "Todos los dispositivos funcionan correctamente",
-    att_banner_crit: "Bajas: {0}",
+    att_banner_crit: "Cambiar: {0}",
     att_banner_offline: "Offline: {0}",
     att_banner_stale: "Inactivos: {0}",
     att_banner_charge: "Cargar: {0}",
@@ -432,14 +477,17 @@ const I18N = {
     drw_type: "Formato",
     drw_area: "Área",
     drw_replaced: "Último cambio",
+    drw_charged: "Última carga",
     drw_reported: "Último reporte",
     drw_drain: "Descarga",
     drw_eta: "Autonomía est.",
     drw_note: "Nota",
     drw_history: "Historial HA",
     drw_mark_replaced: "Marcar cambio hoy",
+    drw_mark_charged: "Marcar carga hoy",
     drw_confirm: "Confirmar ✓",
     toast_replaced: "✓ Fecha de cambio actualizada: {0}",
+    toast_charged: "✓ Fecha de carga actualizada: {0}",
     toast_replace_err: "Error al llamar al servicio Battery Notes",
     never_replaced: "Sin registro",
     stale_ago: "hace {0} d.",
@@ -483,6 +531,9 @@ const I18N = {
     sub_attention: "Attention : {0}",
     sub_charging: "En charge : {0}",
     sub_next_eta: "Rempl. {0}",
+    sub_next_charge: "Charge {0}",
+    sub_urgent_replace: "Remplacer",
+    sub_urgent_charge: "⚡ Recharger",
     sub_avg: "Ø {0}%",
     tab_overview: "Aperçu",
     tab_attention: "Attention",
@@ -491,6 +542,7 @@ const I18N = {
     hud_healthy: "En ordre",
     hud_attention: "Attention",
     hud_next_replace: "Rempl.",
+    hud_next_charge: "Recharge",
     hud_none_soon: "> 30 j.",
     hud_filter_active: "Filtre : {0} (effacer)",
     search_ph: "Rechercher appareil, pièce ou type...",
@@ -505,7 +557,10 @@ const I18N = {
     rechargeable_type: "Batterie rech.",
     st_good: "En ordre",
     st_warning: "Bientôt à changer",
+    st_warn_charge: "Bientôt à charger",
     st_critical: "Critique",
+    st_need_replace: "À remplacer",
+    st_need_charge: "À recharger",
     st_offline: "Hors ligne / Figé",
     st_charging: "En charge",
     devices_cnt: "{0} app.",
@@ -514,6 +569,8 @@ const I18N = {
     months_short: "m.",
     per_day: "%/j",
     eta_now: "Urgent",
+    eta_replace_now: "Remplacer",
+    eta_charge_now: "⚡ Charger",
     eta_in_days: "~{0} j.",
     eta_in_months: "~{0} m.",
     eta_over_year: "> 1 an",
@@ -527,7 +584,7 @@ const I18N = {
     forecast_all_calm: "Aucun remplacement prévu dans les 30 prochains jours",
     no_forecast_items: "Données insuffisantes pour estimer l'autonomie",
     att_all_good: "Tous les appareils fonctionnent normalement",
-    att_banner_crit: "Faibles : {0}",
+    att_banner_crit: "À remplacer : {0}",
     att_banner_offline: "Hors ligne : {0}",
     att_banner_stale: "Figés : {0}",
     att_banner_charge: "À charger : {0}",
@@ -546,14 +603,17 @@ const I18N = {
     drw_type: "Format",
     drw_area: "Pièce",
     drw_replaced: "Dernier changement",
+    drw_charged: "Dernière charge",
     drw_reported: "Dernier rapport",
     drw_drain: "Décharge",
     drw_eta: "Autonomie est.",
     drw_note: "Note",
     drw_history: "Historique HA",
     drw_mark_replaced: "Marquer remplacée",
+    drw_mark_charged: "Marquer chargée",
     drw_confirm: "Confirmer ✓",
     toast_replaced: "✓ Date de remplacement mise à jour : {0}",
+    toast_charged: "✓ Date de charge mise à jour : {0}",
     toast_replace_err: "Impossible d'appeler le service Battery Notes",
     never_replaced: "Non renseignée",
     stale_ago: "il y a {0} j.",
@@ -670,6 +730,20 @@ const CHEMISTRY_PROFILES = [
   { re: /\b(c|d)\b|lr14|lr20/i, shape: "cylinder", typicalDays: 500 }
 ];
 
+const DISPOSABLE_CELL_RE =
+  /\b(cr\d{3,4}[a-z]?|cr2|cr123a?|lr\d{1,3}|sr\d{1,3}|ag\d{1,2}|pr\d{1,3}|er\d{4,5}|ls\d{4,5}|fr6|fr03|6lr61|6f22|pp3|23a|27a|aaaa|a76|alkaline|щелочн)\b/i;
+
+const RECHARGEABLE_CELL_RE =
+  /rechargeable|built[ _-]?in|internal|integrated|non[ _-]?replaceable|pouch|polymer|li-?ion|li-?po|lipo|lifepo4|lfp|nimh|ni-mh|nicd|ni-cd|eneloop|\bhr03\b|\bhr6\b|\blir\d+|\bml\d+|18650|21700|14500|16340|10440|18350|26650|32650|\busb\b|type-?c|\bagm\b|\bsla\b|lead[ _-]?acid|аккум|акб|встроен|перезаряж|заряжаем|akku|recargable|batterie rech/i;
+
+function isRechargeableBattery(origType, rawTypeAndQty, hasChargingSignal = false) {
+  const combined = `${String(origType || "")} ${String(rawTypeAndQty || "")}`.trim();
+  if (!combined) return true;
+  if (RECHARGEABLE_CELL_RE.test(combined)) return true;
+  if (hasChargingSignal && !DISPOSABLE_CELL_RE.test(combined)) return true;
+  return false;
+}
+
 function detectCellProfile(batteryType, isRechargeable, hasBatteryNotes) {
   const raw = String(batteryType || "");
   for (const p of CHEMISTRY_PROFILES) {
@@ -687,7 +761,7 @@ function detectCellProfile(batteryType, isRechargeable, hasBatteryNotes) {
 }
 
 function computeBatteryForecast(item, config, nowMs) {
-  if (!item.isAvailable || isNaN(item.level)) {
+  if (!item.isAvailable || isNaN(item.level) || item.isCharging) {
     return {
       hasForecast: false,
       source: "none",
@@ -721,6 +795,18 @@ function computeBatteryForecast(item, config, nowMs) {
     source = "chemistry";
   }
 
+  if (item.level <= effThreshold || item.batteryLowAttr === true) {
+    return {
+      hasForecast: true,
+      source: dailyDrain ? source : "threshold",
+      dailyDrain,
+      daysToThreshold: 0,
+      daysToZero: dailyDrain ? Math.max(0, Math.round(item.level / dailyDrain)) : 0,
+      predictedDate: new Date(nowMs),
+      horizon: "now"
+    };
+  }
+
   if (!dailyDrain) {
     return {
       hasForecast: false,
@@ -730,18 +816,6 @@ function computeBatteryForecast(item, config, nowMs) {
       daysToZero: null,
       predictedDate: null,
       horizon: "none"
-    };
-  }
-
-  if (item.level <= effThreshold || item.batteryLowAttr === true) {
-    return {
-      hasForecast: true,
-      source,
-      dailyDrain,
-      daysToThreshold: 0,
-      daysToZero: Math.max(0, Math.round(item.level / dailyDrain)),
-      predictedDate: new Date(nowMs),
-      horizon: "now"
     };
   }
 
@@ -761,9 +835,9 @@ function computeBatteryForecast(item, config, nowMs) {
   };
 }
 
-function formatEtaBadge(lang, fc) {
+function formatEtaBadge(lang, fc, isRechargeable = false) {
   if (!fc || !fc.hasForecast) return tr(lang, "eta_no_data");
-  if (fc.daysToThreshold <= 0) return tr(lang, "eta_now");
+  if (fc.daysToThreshold <= 0) return tr(lang, isRechargeable ? "eta_charge_now" : "eta_replace_now");
   if (fc.daysToThreshold > 365) return tr(lang, "eta_over_year");
   if (fc.daysToThreshold >= 60) return tr(lang, "eta_in_months", Math.round(fc.daysToThreshold / 30));
   return tr(lang, "eta_in_days", fc.daysToThreshold);
@@ -1125,8 +1199,17 @@ function collectBatteriesTelemetry(hass, config, lang) {
     let gainDetectedCharging = false;
 
     const origType = String(attrs.battery_type ?? sat.battery_type ?? "").trim();
+    const rawTypeAndQty = attrs.battery_type_and_quantity ?? sat.battery_type_and_quantity;
     const qty = Math.max(1, parseInt(attrs.battery_quantity ?? sat.battery_quantity, 10) || 1);
-    const isRechargeable = /rechargeable|li-?ion|li-?po|lipo|nimh|18650|21700|14500|аккум/i.test(origType);
+
+    const rootSlug = extractDeviceRootSlug(eid);
+    const directSig = inspectChargingEntitySignal(eid, state);
+    const srcState = attrs.source_entity_id ? hass.states?.[attrs.source_entity_id] : null;
+    const srcSig = srcState ? inspectChargingEntitySignal(attrs.source_entity_id, srcState) : null;
+    const devSig = (deviceId && chgByDevice.get(deviceId)) || chgByRootSlug.get(rootSlug) || null;
+    const hasChargingSignal = Boolean(directSig || srcSig || devSig);
+
+    const isRechargeable = isRechargeableBattery(origType, rawTypeAndQty, hasChargingSignal);
 
     if (hasLiveLevel) {
       const rounded = Math.round(liveLevel * 10) / 10;
@@ -1184,23 +1267,16 @@ function collectBatteriesTelemetry(hass, config, lang) {
       }
     }
 
-    const displayType = /^rechargeable$/i.test(origType)
+    const displayType = /^(rechargeable|built[ _-]?in|internal|integrated)$/i.test(origType)
       ? tr(lang, "rechargeable_type")
       : origType || tr(lang, "rechargeable_type");
 
-    const rawTypeAndQty = attrs.battery_type_and_quantity ?? sat.battery_type_and_quantity;
     let typeStr = rawTypeAndQty
-      ? String(rawTypeAndQty).replace(/\bRechargeable\b/gi, tr(lang, "rechargeable_type"))
+      ? String(rawTypeAndQty).replace(/\b(Rechargeable|Built[ _-]?in|Internal)\b/gi, tr(lang, "rechargeable_type"))
       : displayType;
     if (qty > 1 && !/[×x]/i.test(typeStr)) {
       typeStr = `${qty}× ${displayType}`;
     }
-
-    const rootSlug = extractDeviceRootSlug(eid);
-    const directSig = inspectChargingEntitySignal(eid, state);
-    const srcState = attrs.source_entity_id ? hass.states?.[attrs.source_entity_id] : null;
-    const srcSig = srcState ? inspectChargingEntitySignal(attrs.source_entity_id, srcState) : null;
-    const devSig = (deviceId && chgByDevice.get(deviceId)) || chgByRootSlug.get(rootSlug) || null;
 
     const explicitNotCharging = Boolean(
       (directSig?.explicitOff && !directSig?.isCharging) ||
@@ -1337,7 +1413,7 @@ function finalizeTelemetrySummary(items, levelSum, levelCnt) {
       criticalCount++;
       if (it.isRechargeable) {
         needChargeCount++;
-        if (it.hasBatteryNotes) typesToCharge[it.type] = (typesToCharge[it.type] || 0) + it.qty;
+        if (it.hasBatteryNotes) typesToCharge[it.type] = (typesToCharge[it.type] || 0) + 1;
       } else {
         lowDisposableCount++;
         if (it.hasBatteryNotes) typesToBuy[it.type] = (typesToBuy[it.type] || 0) + it.qty;
@@ -2506,7 +2582,7 @@ class BatteryManagerCard extends HTMLElement {
         }
       }
       if (called) {
-        this._showToast(tr(lang, "toast_replaced", item.name));
+        this._showToast(tr(lang, item.isRechargeable ? "toast_charged" : "toast_replaced", item.name));
       } else {
         this._showToast(tr(lang, "toast_replace_err"));
       }
@@ -2527,10 +2603,8 @@ class BatteryManagerCard extends HTMLElement {
         lines.push(`• ${t}: ${q} ${tr(lang, "pcs")} (≤30 ${tr(lang, "days_short")})`);
       }
     }
-    for (const [t, q] of Object.entries(summary.typesToCharge)) {
-      lines.push(`⚡ ${t}: ${q} ${tr(lang, "pcs")}`);
-    }
-    const text = lines.join("\n") || tr(lang, "inv_all_stocked");
+    const text = lines.join("\n");
+    if (!text) return;
     const copied = await copyTextToClipboard(text);
     if (copied) {
       this._manualCopyText = "";
@@ -2584,17 +2658,37 @@ class BatteryManagerCard extends HTMLElement {
     };
 
     if (groupBy === "status") {
-      const meta = {
-        critical: [tr(lang, "st_critical"), "mdi:battery-alert-variant-outline"],
-        offline: [tr(lang, "st_offline"), "mdi:lan-disconnect"],
-        charging: [tr(lang, "st_charging"), "mdi:battery-charging-high"],
-        warning: [tr(lang, "st_warning"), "mdi:clock-alert-outline"],
-        good: [tr(lang, "st_good"), "mdi:shield-check-outline"]
-      };
+      const orderKeys = [
+        "st:need_replace",
+        "st:need_charge",
+        "st:offline",
+        "st:charging",
+        "st:warn_replace",
+        "st:warn_charge",
+        "st:good"
+      ];
       for (const it of items) {
-        const [title, icon] = meta[it.status] || meta.good;
-        ensure(`st:${it.status}`, title, icon).items.push(it);
+        if (it.status === "critical") {
+          if (it.isRechargeable) {
+            ensure("st:need_charge", tr(lang, "st_need_charge"), "mdi:battery-charging-low").items.push(it);
+          } else {
+            ensure("st:need_replace", tr(lang, "st_need_replace"), "mdi:battery-alert-variant-outline").items.push(it);
+          }
+        } else if (it.status === "offline") {
+          ensure("st:offline", tr(lang, "st_offline"), "mdi:lan-disconnect").items.push(it);
+        } else if (it.status === "charging") {
+          ensure("st:charging", tr(lang, "st_charging"), "mdi:battery-charging-high").items.push(it);
+        } else if (it.status === "warning") {
+          if (it.isRechargeable) {
+            ensure("st:warn_charge", tr(lang, "st_warn_charge"), "mdi:battery-clock-outline").items.push(it);
+          } else {
+            ensure("st:warn_replace", tr(lang, "st_warning"), "mdi:clock-alert-outline").items.push(it);
+          }
+        } else {
+          ensure("st:good", tr(lang, "st_good"), "mdi:shield-check-outline").items.push(it);
+        }
       }
+      return orderKeys.filter((k) => map.has(k)).map((k) => map.get(k));
     } else if (groupBy === "type") {
       for (const it of items) {
         const icon = it.shape === "coin" ? "mdi:circle-double" : it.isRechargeable ? "mdi:battery-charging" : "mdi:battery";
@@ -2622,7 +2716,7 @@ class BatteryManagerCard extends HTMLElement {
 
   _renderDeviceRow(it, lang, showForecastDetail = false, hideArea = false, hideSingleType = false) {
     const fc = it.forecast;
-    const etaStr = formatEtaBadge(lang, fc);
+    const etaStr = formatEtaBadge(lang, fc, it.isRechargeable);
     const etaTone = fc?.horizon === "now" || fc?.horizon === "week" ? "urgent" : fc?.horizon === "month" ? "soon" : "";
     const barColor =
       it.isCharging
@@ -2648,8 +2742,12 @@ class BatteryManagerCard extends HTMLElement {
     } else if (it.isStale) {
       metaParts.push(tr(lang, "stale_ago", it.daysSinceReport));
     } else if (showForecastDetail && fc?.hasForecast) {
-      const dtStr = fc.predictedDate ? formatShortDate(fc.predictedDate, lang, fc.daysToThreshold > 280) : "";
-      metaParts.push(`${fc.dailyDrain.toFixed(2)}${tr(lang, "per_day")}${dtStr ? ` · ${dtStr}` : ""}`);
+      if (fc.dailyDrain > 0) {
+        const dtStr = fc.predictedDate ? formatShortDate(fc.predictedDate, lang, fc.daysToThreshold > 280) : "";
+        metaParts.push(`${fc.dailyDrain.toFixed(2)}${tr(lang, "per_day")}${dtStr ? ` · ${dtStr}` : ""}`);
+      } else {
+        metaParts.push(tr(lang, it.isRechargeable ? "st_need_charge" : "st_need_replace"));
+      }
     } else if (it.lastReplacedRaw) {
       metaParts.push(formatShortDate(it.lastReplacedRaw, lang, true));
     }
@@ -2658,11 +2756,12 @@ class BatteryManagerCard extends HTMLElement {
     }
 
     const isConfirm = this._confirmEntity === it.entity_id;
+    const markLabelKey = it.isRechargeable ? "drw_mark_charged" : "drw_mark_replaced";
     const quickReplaceBtn =
       it.hasBatteryNotes && (it.status === "critical" || it.status === "warning" || isConfirm)
         ? `<button class="bm-mini-act ${isConfirm ? "confirming" : ""}" data-replace-eid="${escapeHtml(it.entity_id)}"
-            title="${escapeHtml(tr(lang, "drw_mark_replaced"))}">
-            ${isConfirm ? escapeHtml(tr(lang, "drw_confirm")) : `<ha-icon icon="mdi:autorenew"></ha-icon>`}
+            title="${escapeHtml(tr(lang, markLabelKey))}">
+            ${isConfirm ? escapeHtml(tr(lang, "drw_confirm")) : `<ha-icon icon="${it.isRechargeable ? "mdi:battery-charging-100" : "mdi:autorenew"}"></ha-icon>`}
           </button>`
         : "";
 
@@ -2671,11 +2770,12 @@ class BatteryManagerCard extends HTMLElement {
     if (isDrawerOpen) {
       const replDate = it.lastReplacedRaw ? formatShortDate(it.lastReplacedRaw, lang, true) : tr(lang, "never_replaced");
       const repDate = it.lastReportedRaw ? formatShortDate(it.lastReportedRaw, lang, true) : "—";
-      const drainTxt = fc?.hasForecast
-        ? `${fc.dailyDrain.toFixed(2)}${tr(lang, "per_day")} (${tr(lang, fc.source === "history" ? "eta_hist_hint" : "eta_chem_hint")})`
-        : tr(lang, "eta_no_data");
+      const drainTxt =
+        fc?.hasForecast && fc.dailyDrain > 0
+          ? `${fc.dailyDrain.toFixed(2)}${tr(lang, "per_day")} (${tr(lang, fc.source === "history" ? "eta_hist_hint" : "eta_chem_hint")})`
+          : tr(lang, "eta_no_data");
       const etaFull =
-        fc?.hasForecast && fc.predictedDate
+        fc?.hasForecast && fc.predictedDate && fc.daysToThreshold > 0
           ? `${etaStr} · ${formatShortDate(fc.predictedDate, lang, true)}`
           : etaStr;
 
@@ -2683,7 +2783,7 @@ class BatteryManagerCard extends HTMLElement {
         <div class="bm-drw-grid">
           <div><div class="bm-drw-k">${escapeHtml(tr(lang, "drw_type"))}</div><div class="bm-drw-v">${escapeHtml(it.typeStr)}</div></div>
           <div><div class="bm-drw-k">${escapeHtml(tr(lang, "drw_area"))}</div><div class="bm-drw-v">${escapeHtml(it.area || tr(lang, "area_unassigned"))}</div></div>
-          <div><div class="bm-drw-k">${escapeHtml(tr(lang, "drw_replaced"))}</div><div class="bm-drw-v">${escapeHtml(replDate)}</div></div>
+          <div><div class="bm-drw-k">${escapeHtml(tr(lang, it.isRechargeable ? "drw_charged" : "drw_replaced"))}</div><div class="bm-drw-v">${escapeHtml(replDate)}</div></div>
           <div><div class="bm-drw-k">${escapeHtml(tr(lang, "drw_drain"))}</div><div class="bm-drw-v">${escapeHtml(drainTxt)}</div></div>
           <div><div class="bm-drw-k">${escapeHtml(tr(lang, "drw_eta"))}</div><div class="bm-drw-v">${escapeHtml(etaFull)}</div></div>
           <div><div class="bm-drw-k">${escapeHtml(tr(lang, "drw_reported"))}</div><div class="bm-drw-v">${escapeHtml(repDate)}</div></div>
@@ -2696,13 +2796,20 @@ class BatteryManagerCard extends HTMLElement {
           ${
             it.hasBatteryNotes
               ? `<button class="bm-mini-act ${isConfirm ? "confirming" : ""}" data-replace-eid="${escapeHtml(it.entity_id)}" style="padding:0 9px;">
-                  <ha-icon icon="mdi:battery-sync"></ha-icon>${escapeHtml(tr(lang, isConfirm ? "drw_confirm" : "drw_mark_replaced"))}
+                  <ha-icon icon="${it.isRechargeable ? "mdi:battery-charging-100" : "mdi:battery-sync"}"></ha-icon>${escapeHtml(tr(lang, isConfirm ? "drw_confirm" : markLabelKey))}
                 </button>`
               : ""
           }
         </div>
       </div>`;
     }
+
+    const etaHintTitle =
+      fc?.source === "history"
+        ? tr(lang, "eta_hist_hint")
+        : fc?.source === "chemistry"
+          ? tr(lang, "eta_chem_hint")
+          : tr(lang, it.isRechargeable ? "st_need_charge" : "st_need_replace");
 
     return `<div class="bm-row-wrap">
       <div class="bm-row" data-row-eid="${escapeHtml(it.entity_id)}">
@@ -2721,7 +2828,7 @@ class BatteryManagerCard extends HTMLElement {
             it.isCharging
               ? `<span class="bm-eta-tag charging" data-drawer-eid="${escapeHtml(it.entity_id)}">${escapeHtml(tr(lang, "chg_badge"))}</span>`
               : fc?.hasForecast && it.status !== "offline"
-                ? `<span class="bm-eta-tag ${etaTone}" data-drawer-eid="${escapeHtml(it.entity_id)}" title="${escapeHtml(tr(lang, fc.source === "history" ? "eta_hist_hint" : "eta_chem_hint"))}">${escapeHtml(fc.source === "chemistry" && fc.daysToThreshold > 0 ? (etaStr.startsWith("~") ? `≈ ${etaStr.slice(1)}` : `≈ ${etaStr}`) : etaStr)}</span>`
+                ? `<span class="bm-eta-tag ${etaTone}" data-drawer-eid="${escapeHtml(it.entity_id)}" title="${escapeHtml(etaHintTitle)}">${escapeHtml(fc.source === "chemistry" && fc.daysToThreshold > 0 ? (etaStr.startsWith("~") ? `≈ ${etaStr.slice(1)}` : `≈ ${etaStr}`) : etaStr)}</span>`
                 : `<button class="bm-mini-act" data-drawer-eid="${escapeHtml(it.entity_id)}">i</button>`
           }
           ${quickReplaceBtn}
@@ -2772,7 +2879,7 @@ class BatteryManagerCard extends HTMLElement {
       !first
         ? ""
         : showForecastDetail && firstAvail?.forecast?.hasForecast
-          ? formatEtaBadge(lang, firstAvail.forecast)
+          ? formatEtaBadge(lang, firstAvail.forecast, firstAvail.isRechargeable)
           : firstAvail
             ? `${Math.round(firstAvail.level)}%`
             : "—";
@@ -2876,15 +2983,13 @@ class BatteryManagerCard extends HTMLElement {
     const hasBuy = Object.keys(summary.typesToBuy).length > 0;
     const hasChg = Object.keys(summary.typesToCharge).length > 0;
     const plan30 = Object.entries(summary.typesForecast30d).filter(([t]) => !summary.typesToBuy[t]);
+    const hasShopping = hasBuy || plan30.length > 0;
 
-    let actionHtml = "";
-    if (hasBuy || hasChg || plan30.length) {
-      const pills = [
+    const blocks = [];
+    if (hasShopping) {
+      const buyPills = [
         ...Object.entries(summary.typesToBuy).map(
           ([t, q]) => `<button class="bm-buy-pill is-btn buy-now" data-inv-type="${escapeHtml(t)}">🛒 ${escapeHtml(t)} · <b>${q} ${escapeHtml(tr(lang, "pcs"))}</b></button>`
-        ),
-        ...Object.entries(summary.typesToCharge).map(
-          ([t, q]) => `<button class="bm-buy-pill is-btn chg-now" data-inv-type="${escapeHtml(t)}">⚡ ${escapeHtml(t)} · <b>${q} ${escapeHtml(tr(lang, "pcs"))}</b></button>`
         ),
         ...plan30.map(
           ([t, q]) => `<button class="bm-buy-pill is-btn plan-30d" data-inv-type="${escapeHtml(t)}">⏳ ${escapeHtml(t)} · <b>${q} ${escapeHtml(tr(lang, "pcs"))}</b></button>`
@@ -2893,18 +2998,35 @@ class BatteryManagerCard extends HTMLElement {
 
       const copyBtnLabel = tr(lang, this._copyDone ? "inv_copied_btn" : "inv_copy_btn");
       const copyBtnIcon = this._copyDone ? "mdi:check" : "mdi:content-copy";
-      actionHtml = `<div class="bm-banner">
+      blocks.push(`<div class="bm-banner">
         <div class="bm-banner-head">
           <span>${escapeHtml(hasBuy ? tr(lang, "inv_to_buy_now", this._config.threshold) : tr(lang, "inv_to_buy_30d"))}</span>
           <button class="bm-mini-act ${this._copyDone ? "confirming" : ""}" data-copy-list="1" style="padding:0 8px;">
             <ha-icon icon="${copyBtnIcon}"></ha-icon>${escapeHtml(copyBtnLabel)}
           </button>
         </div>
-        <div class="bm-tag-row">${pills}</div>
-      </div>`;
-    } else {
-      actionHtml = `<div class="bm-banner"><div class="bm-meta">✅ ${escapeHtml(tr(lang, "inv_all_stocked"))}</div></div>`;
+        <div class="bm-tag-row">${buyPills}</div>
+      </div>`);
     }
+
+    if (hasChg) {
+      const chgPills = Object.entries(summary.typesToCharge)
+        .map(
+          ([t, q]) => `<button class="bm-buy-pill is-btn chg-now" data-inv-type="${escapeHtml(t)}">⚡ ${escapeHtml(t)} · <b>${escapeHtml(tr(lang, "devices_cnt", q))}</b></button>`
+        )
+        .join("");
+      blocks.push(`<div class="bm-banner">
+        <div class="bm-banner-head">
+          <span>⚡ ${escapeHtml(tr(lang, "inv_to_charge", this._config.charge_threshold))}</span>
+        </div>
+        <div class="bm-tag-row">${chgPills}</div>
+      </div>`);
+    }
+
+    if (!blocks.length) {
+      blocks.push(`<div class="bm-banner"><div class="bm-meta">✅ ${escapeHtml(tr(lang, "inv_all_stocked"))}</div></div>`);
+    }
+    const actionHtml = blocks.join("");
 
     const invEntries = Object.entries(summary.allTypesInventory).sort((a, b) => b[1].qty - a[1].qty);
     const tilesHtml = invEntries.length
@@ -3059,6 +3181,8 @@ class BatteryManagerCard extends HTMLElement {
         ? `<span style="color:var(--bm-warn);font-size:10.5px;font-weight:600;margin-left:3px;">+${summary.warningCount}</span>`
         : "";
 
+    const hudNextLbl = summary.nearestEtaItem?.isRechargeable ? "hud_next_charge" : "hud_next_replace";
+
     return `
       <div class="bm-hud">
         ${renderInteractiveHudRing(summary, this._statusFilter, lang)}
@@ -3072,7 +3196,7 @@ class BatteryManagerCard extends HTMLElement {
             <div class="bm-kpi-val" style="color:${probNum > 0 ? "var(--bm-crit)" : "var(--bm-text)"}">${probNum}${warnSuffix}</div>
           </div>
           <div class="bm-kpi" data-jump-tab="forecast">
-            <div class="bm-kpi-lbl">${escapeHtml(tr(lang, "hud_next_replace"))}</div>
+            <div class="bm-kpi-lbl">${escapeHtml(tr(lang, hudNextLbl))}</div>
             <div class="bm-kpi-val" style="color:${nextEtaCol}">${escapeHtml(nextEtaKpi)}</div>
           </div>
         </div>
@@ -3132,16 +3256,23 @@ class BatteryManagerCard extends HTMLElement {
     ];
     if (summary.chargingCount > 0) subChunks.push(`⚡ ${summary.chargingCount}`);
     else if (summary.nearestEtaItem && summary.nearestEtaDays !== null && summary.nearestEtaDays <= 30) {
-      subChunks.push(
-        summary.nearestEtaDays <= 0
-          ? tr(lang, "eta_now")
-          : tr(lang, "sub_next_eta", formatEtaBadge(lang, summary.nearestEtaItem.forecast))
-      );
+      if (summary.nearestEtaDays <= 0) {
+        if (summary.lowDisposableCount > 0 && summary.needChargeCount > 0) {
+          subChunks.push(`${tr(lang, "sub_urgent_replace")} · ${tr(lang, "sub_urgent_charge")}`);
+        } else {
+          subChunks.push(tr(lang, summary.nearestEtaItem.isRechargeable ? "sub_urgent_charge" : "sub_urgent_replace"));
+        }
+      } else {
+        const badgeStr = formatEtaBadge(lang, summary.nearestEtaItem.forecast, summary.nearestEtaItem.isRechargeable);
+        subChunks.push(
+          tr(lang, summary.nearestEtaItem.isRechargeable ? "sub_next_charge" : "sub_next_eta", badgeStr)
+        );
+      }
     }
 
     const nextEtaKpi =
       summary.nearestEtaItem && summary.nearestEtaDays !== null
-        ? formatEtaBadge(lang, summary.nearestEtaItem.forecast)
+        ? formatEtaBadge(lang, summary.nearestEtaItem.forecast, summary.nearestEtaItem.isRechargeable)
         : tr(lang, "hud_none_soon");
 
     const tabBodyHtml =
@@ -3705,7 +3836,8 @@ class BatteryManagerBadge extends HTMLElement {
     if (mode === "problems" || (mode === "smart" && summary.totalProblems > 0)) {
       label = `⚠️ ${summary.totalProblems} · Ø ${summary.avgLevel}%${chgSuffix}`;
     } else if (mode === "forecast" && summary.nearestEtaItem) {
-      label = `⏳ ${formatEtaBadge(lang, summary.nearestEtaItem.forecast)}${chgSuffix}`;
+      const fBadge = formatEtaBadge(lang, summary.nearestEtaItem.forecast, summary.nearestEtaItem.isRechargeable);
+      label = `${fBadge.startsWith("⚡") ? fBadge : `⏳ ${fBadge}`}${chgSuffix}`;
     }
 
     const bg = isLight ? "rgba(250, 252, 255, 0.92)" : "rgba(16, 19, 29, 0.76)";
