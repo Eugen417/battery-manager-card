@@ -1,18 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="142" height="28" role="img" aria-label="RELEASE: V2.0.4">
-  <title>RELEASE: V2.0.4</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="142" height="28" role="img" aria-label="RELEASE: V2.0.5">
+  <title>RELEASE: V2.0.5</title>
   <g shape-rendering="crispEdges">
     <rect width="74" height="28" fill="#555"/>
     <rect x="74" width="68" height="28" fill="#7C4DFF"/>
   </g>
   <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="100">
     <text transform="scale(.1)" x="370" y="175" textLength="500" fill="#fff">RELEASE</text>
-    <text transform="scale(.1)" x="1080" y="175" textLength="440" fill="#fff" font-weight="bold">V2.0.4</text>
+    <text transform="scale(.1)" x="1080" y="175" textLength="440" fill="#fff" font-weight="bold">V2.0.5</text>
   </g>
 </svg>
-
-
-
-
-
-
 

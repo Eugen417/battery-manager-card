@@ -1,12 +1,13 @@
 /**
- * Battery Manager Card & Header Badge — v2.0.4 (HA 2026.9+ Edition)
+ * Battery Manager Card & Header Badge — v2.0.5 (HA 2026.9+ Edition)
  *
  * Registers:
  *   1. custom:battery-manager-card   (Origami HUD, Collapsible Lists, ETA Forecast & Live SVG Cells)
  *   2. custom:battery-manager-badge  (Compact Header Pill Badge)
  */
 
-const CARD_VERSION = "2.0.4";
+const CARD_VERSION = "2.0.5";
+const BADGE_THROTTLE_MS = 1200;
 
 console.info(
   `%c ⚡ BATTERY-MANAGER-SUITE %c v${CARD_VERSION} `,
@@ -81,8 +82,10 @@ const I18N = {
     inv_to_buy_30d: "Понадобятся за 30 дней (прогноз)",
     inv_all_stocked: "Срочных закупок и зарядки не требуется",
     inv_in_home: "Парк элементов в доме",
-    inv_copy_btn: "Список покупок",
+    inv_copy_btn: "Скопировать список",
+    inv_copied_btn: "Скопировано!",
     inv_copied: "Список покупок скопирован в буфер",
+    inv_copy_manual: "Выделите и скопируйте список:",
     inv_filter_tip: "Нажмите на плитку типа, чтобы показать устройства",
     drw_type: "Форм-фактор",
     drw_area: "Пространство",
@@ -194,7 +197,9 @@ const I18N = {
     inv_all_stocked: "No urgent charging or purchases needed",
     inv_in_home: "Active Home Cell Fleet",
     inv_copy_btn: "Copy shopping list",
+    inv_copied_btn: "Copied!",
     inv_copied: "Shopping list copied to clipboard",
+    inv_copy_manual: "Select and copy the list:",
     inv_filter_tip: "Tap any cell tile to inspect matching devices",
     drw_type: "Cell format",
     drw_area: "Area",
@@ -305,8 +310,10 @@ const I18N = {
     inv_to_buy_30d: "Bedarf in 30 Tagen (Prognose)",
     inv_all_stocked: "Kein dringendes Laden oder Kaufen erforderlich",
     inv_in_home: "Aktiver Batteriebestand im Haus",
-    inv_copy_btn: "Einkaufsliste",
+    inv_copy_btn: "Liste kopieren",
+    inv_copied_btn: "Kopiert!",
     inv_copied: "Einkaufsliste in die Zwischenablage kopiert",
+    inv_copy_manual: "Liste markieren und kopieren:",
     inv_filter_tip: "Tippen Sie auf einen Typ, um Geräte anzuzeigen",
     drw_type: "Zellformat",
     drw_area: "Bereich",
@@ -417,8 +424,10 @@ const I18N = {
     inv_to_buy_30d: "Necesarias en 30 días (pronóstico)",
     inv_all_stocked: "No se requiere carga ni compra urgente",
     inv_in_home: "Parque de baterías en casa",
-    inv_copy_btn: "Lista de compra",
+    inv_copy_btn: "Copiar lista",
+    inv_copied_btn: "¡Copiado!",
     inv_copied: "Lista de compra copiada al portapapeles",
+    inv_copy_manual: "Seleccione y copie la lista:",
     inv_filter_tip: "Toca un tipo para ver sus dispositivos",
     drw_type: "Formato",
     drw_area: "Área",
@@ -529,8 +538,10 @@ const I18N = {
     inv_to_buy_30d: "À prévoir sous 30 jours",
     inv_all_stocked: "Aucun rechargement ni achat urgent requis",
     inv_in_home: "Parc de piles de la maison",
-    inv_copy_btn: "Liste d'achats",
+    inv_copy_btn: "Copier la liste",
+    inv_copied_btn: "Copié !",
     inv_copied: "Liste d'achats copiée dans le presse-papiers",
+    inv_copy_manual: "Sélectionnez et copiez la liste :",
     inv_filter_tip: "Touchez un type pour afficher les appareils",
     drw_type: "Format",
     drw_area: "Pièce",
@@ -758,17 +769,93 @@ function formatEtaBadge(lang, fc) {
   return tr(lang, "eta_in_days", fc.daysToThreshold);
 }
 
+function parseDateFlexible(raw) {
+  if (raw === null || raw === undefined || raw === "") return null;
+  if (raw instanceof Date) return isNaN(raw.getTime()) ? null : raw;
+  if (typeof raw === "number") {
+    const dt = new Date(raw);
+    return isNaN(dt.getTime()) ? null : dt;
+  }
+  const str = String(raw).trim();
+  if (!str) return null;
+  const dateOnly = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (dateOnly) {
+    const y = Number(dateOnly[1]);
+    const m = Number(dateOnly[2]) - 1;
+    const d = Number(dateOnly[3]);
+    const dt = new Date(y, m, d, 0, 0, 0, 0);
+    return isNaN(dt.getTime()) || dt.getFullYear() !== y || dt.getMonth() !== m || dt.getDate() !== d
+      ? null
+      : dt;
+  }
+  const dt = new Date(str);
+  return isNaN(dt.getTime()) ? null : dt;
+}
+
+async function copyTextToClipboard(text) {
+  const payload = String(text ?? "");
+  if (!payload) return false;
+
+  if (
+    typeof window !== "undefined" &&
+    window.isSecureContext &&
+    typeof navigator !== "undefined" &&
+    navigator?.clipboard?.writeText
+  ) {
+    try {
+      await navigator.clipboard.writeText(payload);
+      return true;
+    } catch (_err) {
+      // Fall through to execCommand fallback
+    }
+  }
+
+  if (typeof document !== "undefined" && document.body) {
+    const prevActive = document.activeElement;
+    const ta = document.createElement("textarea");
+    ta.value = payload;
+    ta.setAttribute("readonly", "");
+    ta.setAttribute("aria-hidden", "true");
+    ta.style.cssText =
+      "position:fixed;top:0;left:-9999px;width:2em;height:2em;padding:0;border:0;outline:0;box-shadow:none;background:transparent;opacity:0;font-size:16px;pointer-events:none;";
+    document.body.appendChild(ta);
+    let copied = false;
+    try {
+      ta.focus({ preventScroll: true });
+      ta.select();
+      ta.setSelectionRange(0, payload.length);
+      copied = Boolean(document.execCommand && document.execCommand("copy"));
+    } catch (_err) {
+      copied = false;
+    } finally {
+      if (ta.parentNode) ta.parentNode.removeChild(ta);
+      if (prevActive && typeof prevActive.focus === "function") {
+        try {
+          prevActive.focus({ preventScroll: true });
+        } catch (_focusErr) {
+          // ignore
+        }
+      }
+    }
+    if (copied) return true;
+  }
+
+  return false;
+}
+
 function formatShortDate(rawDate, lang, includeYear = false) {
-  if (!rawDate) return "";
-  const dt = rawDate instanceof Date ? rawDate : new Date(rawDate);
-  if (isNaN(dt.getTime())) return "";
+  const dt = parseDateFlexible(rawDate);
+  if (!dt) return "";
   const opts = includeYear
     ? { day: "numeric", month: "short", year: "numeric" }
     : { day: "numeric", month: "short" };
   try {
     return dt.toLocaleDateString(lang, opts);
   } catch (_e) {
-    return dt.toISOString().slice(0, 10);
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, "0");
+    const d = String(dt.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
   }
 }
 
@@ -1071,8 +1158,10 @@ function collectBatteriesTelemetry(hass, config, lang) {
       }
     } else if (graceHours > 0) {
       const cached = LAST_KNOWN_CACHE.get(eid);
-      const changedMs = state.last_changed ? new Date(state.last_changed).getTime() : NaN;
-      const repMs = bnReportedRaw ? new Date(bnReportedRaw).getTime() : NaN;
+      const changedDt = parseDateFlexible(state.last_changed);
+      const repDt = parseDateFlexible(bnReportedRaw);
+      const changedMs = changedDt ? changedDt.getTime() : NaN;
+      const repMs = repDt ? repDt.getTime() : NaN;
       const refMs = !isNaN(changedMs)
         ? changedMs
         : cached?.ts
@@ -1129,10 +1218,12 @@ function collectBatteriesTelemetry(hass, config, lang) {
     const effectiveThreshold = isRechargeable ? chgThr : dispThr;
 
     const lastReplacedRaw = attrs.battery_last_replaced || sat.battery_last_replaced || null;
-    const lastReplacedMs = lastReplacedRaw ? new Date(lastReplacedRaw).getTime() : null;
+    const lastReplacedDt = parseDateFlexible(lastReplacedRaw);
+    const lastReplacedMs = lastReplacedDt ? lastReplacedDt.getTime() : null;
     const cachedEntry = LAST_KNOWN_CACHE.get(eid);
     const lastReportedRaw = bnReportedRaw || (hasLiveLevel ? state.last_updated : cachedEntry?.rep) || state.last_updated || null;
-    const lastReportedMs = lastReportedRaw ? new Date(lastReportedRaw).getTime() : null;
+    const lastReportedDt = parseDateFlexible(lastReportedRaw);
+    const lastReportedMs = lastReportedDt ? lastReportedDt.getTime() : null;
 
     let daysSinceReport = 0;
     let isStale = false;
@@ -1445,6 +1536,9 @@ const CARD_STYLES_1 = `
     display: block;
     --bm-radius: var(--ha-card-border-radius, 22px);
     --bm-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+  }
+  :host([hidden]) {
+    display: none !important;
   }
 
   ha-card.bm-card {
@@ -1942,7 +2036,7 @@ const CARD_STYLES_4 = `
   .bm-cell-box { width: 32px; height: 32px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
   .bm-main { flex: 1; min-width: 0; }
   .bm-name {
-    font-size: var(--bm-name-size, 12.5px);
+    font-size: 12.5px;
     font-weight: 620;
     white-space: nowrap;
     overflow: hidden;
@@ -1982,7 +2076,7 @@ const CARD_STYLES_4 = `
   .bm-eta-tag.soon { color: var(--bm-warn); background: color-mix(in srgb, var(--bm-warn) 15%, var(--bm-pill)); }
   .bm-eta-tag.charging { color: var(--bm-chg); background: color-mix(in srgb, var(--bm-chg) 16%, var(--bm-pill)); }
   .bm-lvl {
-    font-size: var(--bm-level-size, 13.5px);
+    font-size: 13.5px;
     font-weight: 740;
     min-width: 35px;
     text-align: right;
@@ -2113,6 +2207,38 @@ const CARD_STYLES_4 = `
     background: color-mix(in srgb, var(--bm-good) 24%, var(--bm-pill));
     box-shadow: var(--bm-rim);
   }
+  .bm-copy-fallback {
+    padding: 7px 9px;
+    border-radius: 12px;
+    background: var(--bm-tile);
+    box-shadow: var(--bm-rim);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .bm-copy-fallback-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 10.6px;
+    font-weight: 600;
+    color: var(--bm-sub);
+  }
+  .bm-copy-area {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--bm-border);
+    border-radius: 8px;
+    background: var(--bm-pill);
+    color: var(--bm-text);
+    font-family: inherit;
+    font-size: 11px;
+    line-height: 1.35;
+    padding: 6px 8px;
+    resize: none;
+    outline: none;
+  }
 `;
 
 const FULL_CARD_STYLES = CARD_STYLES_1 + CARD_STYLES_2 + CARD_STYLES_3 + CARD_STYLES_4;
@@ -2145,9 +2271,15 @@ class BatteryManagerCard extends HTMLElement {
     this._drawerEntity = "";
     this._confirmEntity = "";
     this._confirmTimer = null;
+    this._copyDone = false;
+    this._copyTimer = null;
+    this._manualCopyText = "";
     this._toast = "";
     this._toastTimer = null;
     this._sleepWatchTimer = null;
+    this._lastStatesRef = null;
+    this._lastDarkFlag = "";
+    this._lastLang = "";
     this._lastSig = "";
   }
 
@@ -2155,6 +2287,7 @@ class BatteryManagerCard extends HTMLElement {
     if (!this._sleepWatchTimer) {
       this._sleepWatchTimer = setInterval(() => {
         if (this._hass && this._summary?.items?.some((it) => it.isSleeping)) {
+          this._lastStatesRef = null;
           this.hass = this._hass;
         }
       }, 60000);
@@ -2165,6 +2298,18 @@ class BatteryManagerCard extends HTMLElement {
     if (this._sleepWatchTimer) {
       clearInterval(this._sleepWatchTimer);
       this._sleepWatchTimer = null;
+    }
+    if (this._toastTimer) {
+      clearTimeout(this._toastTimer);
+      this._toastTimer = null;
+    }
+    if (this._confirmTimer) {
+      clearTimeout(this._confirmTimer);
+      this._confirmTimer = null;
+    }
+    if (this._copyTimer) {
+      clearTimeout(this._copyTimer);
+      this._copyTimer = null;
     }
   }
 
@@ -2222,6 +2367,7 @@ class BatteryManagerCard extends HTMLElement {
     this._attGroupBy = "status";
     this._manualFold = null;
     this._openGroups = new Set();
+    this._lastStatesRef = null;
     this._lastSig = "";
     if (this._hass) {
       this._summary = collectBatteriesTelemetry(this._hass, this._config, this.lang);
@@ -2232,17 +2378,32 @@ class BatteryManagerCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     const lang = this.lang;
+    const darkFlag = detectIsDarkMode(hass, this) ? "D" : "L";
+    if (
+      hass?.states &&
+      hass.states === this._lastStatesRef &&
+      darkFlag === this._lastDarkFlag &&
+      lang === this._lastLang &&
+      this._summary
+    ) {
+      return;
+    }
+    this._lastStatesRef = hass?.states || null;
+    this._lastDarkFlag = darkFlag;
+    this._lastLang = lang;
+
     const summary = collectBatteriesTelemetry(hass, this._config, lang);
     this._summary = summary;
 
     if (this._config.hide_if_all_good && summary.totalProblems === 0) {
+      this.hidden = true;
       this.style.display = "none";
       this._lastSig = "hidden";
       return;
     }
+    if (this.hidden) this.hidden = false;
     this.style.display = "block";
 
-    const darkFlag = detectIsDarkMode(hass, this) ? "D" : "L";
     const sig =
       `${darkFlag}|${lang}|` +
       summary.items
@@ -2370,13 +2531,25 @@ class BatteryManagerCard extends HTMLElement {
       lines.push(`⚡ ${t}: ${q} ${tr(lang, "pcs")}`);
     }
     const text = lines.join("\n") || tr(lang, "inv_all_stocked");
-    try {
-      if (navigator?.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
+    const copied = await copyTextToClipboard(text);
+    if (copied) {
+      this._manualCopyText = "";
+      this._copyDone = true;
+      if (this._copyTimer) clearTimeout(this._copyTimer);
+      this._copyTimer = setTimeout(() => {
+        this._copyDone = false;
+        this._render();
+      }, 2600);
+      this._showToast(`✓ ${tr(lang, "inv_copied")}`);
+    } else {
+      this._copyDone = false;
+      this._manualCopyText = text;
+      this._render();
+      const area = this.shadowRoot?.querySelector(".bm-copy-area");
+      if (area) {
+        area.focus();
+        area.select();
       }
-      this._showToast(tr(lang, "inv_copied"));
-    } catch (_e) {
-      this._showToast(text);
     }
   }
 
@@ -2649,12 +2822,14 @@ class BatteryManagerCard extends HTMLElement {
         .map(([t, q]) => ({ t, q, cls: "plan-30d" }))
     ];
 
+    const copyBtnLabel = tr(lang, this._copyDone ? "inv_copied_btn" : "inv_copy_btn");
+    const copyBtnIcon = this._copyDone ? "mdi:check" : "mdi:content-copy";
     const bannerHtml = `<div class="bm-banner">
       <div class="bm-banner-head">
         <span>⏳ ${escapeHtml(tr(lang, "forecast_summary_30d"))}</span>
         ${
           buy30Entries.length
-            ? `<button class="bm-mini-act" data-copy-list="1" style="padding:0 8px;"><ha-icon icon="mdi:content-copy"></ha-icon>${escapeHtml(tr(lang, "inv_copy_btn"))}</button>`
+            ? `<button class="bm-mini-act ${this._copyDone ? "confirming" : ""}" data-copy-list="1" style="padding:0 8px;"><ha-icon icon="${copyBtnIcon}"></ha-icon>${escapeHtml(copyBtnLabel)}</button>`
             : ""
         }
       </div>
@@ -2716,11 +2891,13 @@ class BatteryManagerCard extends HTMLElement {
         )
       ].join("");
 
+      const copyBtnLabel = tr(lang, this._copyDone ? "inv_copied_btn" : "inv_copy_btn");
+      const copyBtnIcon = this._copyDone ? "mdi:check" : "mdi:content-copy";
       actionHtml = `<div class="bm-banner">
         <div class="bm-banner-head">
           <span>${escapeHtml(hasBuy ? tr(lang, "inv_to_buy_now", this._config.threshold) : tr(lang, "inv_to_buy_30d"))}</span>
-          <button class="bm-mini-act" data-copy-list="1" style="padding:0 8px;">
-            <ha-icon icon="mdi:content-copy"></ha-icon>${escapeHtml(tr(lang, "inv_copy_btn"))}
+          <button class="bm-mini-act ${this._copyDone ? "confirming" : ""}" data-copy-list="1" style="padding:0 8px;">
+            <ha-icon icon="${copyBtnIcon}"></ha-icon>${escapeHtml(copyBtnLabel)}
           </button>
         </div>
         <div class="bm-tag-row">${pills}</div>
@@ -2928,17 +3105,6 @@ class BatteryManagerCard extends HTMLElement {
           ? false
           : !detectIsDarkMode(this._hass, this);
 
-    if (this._config.name_font_size && Number(this._config.name_font_size) !== 17) {
-      this.style.setProperty("--bm-name-size", `${Math.max(11, Math.min(18, Number(this._config.name_font_size)))}px`);
-    } else {
-      this.style.removeProperty("--bm-name-size");
-    }
-    if (this._config.level_font_size && Number(this._config.level_font_size) !== 20) {
-      this.style.setProperty("--bm-level-size", `${Math.max(12, Math.min(20, Number(this._config.level_font_size)))}px`);
-    } else {
-      this.style.removeProperty("--bm-level-size");
-    }
-
     const glowCol =
       summary.criticalCount > 0
         ? "rgba(244,63,94,0.22)"
@@ -3019,8 +3185,19 @@ class BatteryManagerCard extends HTMLElement {
           <div class="bm-fold-inner">
             ${this._renderHudAndTabsHtml(summary, lang, nextEtaKpi)}
             ${this._renderToolbarHtml(summary, lang)}
-            ${tabBodyHtml}
             ${this._toast ? `<div class="bm-toast">${escapeHtml(this._toast)}</div>` : ""}
+            ${
+              this._manualCopyText
+                ? `<div class="bm-copy-fallback">
+                    <div class="bm-copy-fallback-head">
+                      <span>${escapeHtml(tr(lang, "inv_copy_manual"))}</span>
+                      <button class="bm-clear-btn" data-close-manual-copy="1"><ha-icon icon="mdi:close-circle"></ha-icon></button>
+                    </div>
+                    <textarea class="bm-copy-area" rows="${Math.min(6, Math.max(2, this._manualCopyText.split("\n").length))}" readonly>${escapeHtml(this._manualCopyText)}</textarea>
+                  </div>`
+                : ""
+            }
+            ${tabBodyHtml}
           </div>
         </div>
       </ha-card>
@@ -3227,6 +3404,23 @@ class BatteryManagerCard extends HTMLElement {
     root.querySelectorAll("[data-copy-list]").forEach((btn) => {
       btn.addEventListener("click", (e) => this._handleCopyShoppingList(summary, e));
     });
+
+    const manualArea = root.querySelector(".bm-copy-area");
+    if (manualArea) {
+      manualArea.addEventListener("click", (e) => {
+        e.stopPropagation();
+        manualArea.select();
+      });
+    }
+
+    const closeManualBtn = root.querySelector("[data-close-manual-copy]");
+    if (closeManualBtn) {
+      closeManualBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this._manualCopyText = "";
+        this._render();
+      });
+    }
   }
 
   getCardSize() {
@@ -3352,7 +3546,19 @@ class BatteryManagerBadge extends HTMLElement {
     this.attachShadow({ mode: "open" });
     this._config = { badge_mode: "smart", theme_preset: "prism_auto" };
     this._hass = null;
+    this._lastStatesRef = null;
+    this._lastDarkFlag = "";
+    this._lastLang = "";
+    this._lastCalcTs = 0;
+    this._throttleTimer = null;
     this._lastSig = "";
+  }
+
+  disconnectedCallback() {
+    if (this._throttleTimer) {
+      clearTimeout(this._throttleTimer);
+      this._throttleTimer = null;
+    }
   }
 
   static getStubConfig() {
@@ -3419,13 +3625,47 @@ class BatteryManagerBadge extends HTMLElement {
       enable_chemistry_estimate: true,
       ...config
     };
+    this._lastStatesRef = null;
+    this._lastCalcTs = 0;
     this._lastSig = "";
     if (this._hass) this._render();
   }
 
   set hass(hass) {
     this._hass = hass;
-    this._render();
+    const darkFlag = detectIsDarkMode(hass, this) ? "D" : "L";
+    const lang = resolveLang(hass, this._config.language);
+    if (
+      hass?.states &&
+      hass.states === this._lastStatesRef &&
+      darkFlag === this._lastDarkFlag &&
+      lang === this._lastLang
+    ) {
+      return;
+    }
+    const now = Date.now();
+    const elapsed = now - this._lastCalcTs;
+    if (this._lastCalcTs === 0 || elapsed >= BADGE_THROTTLE_MS) {
+      if (this._throttleTimer) {
+        clearTimeout(this._throttleTimer);
+        this._throttleTimer = null;
+      }
+      this._lastCalcTs = now;
+      this._lastStatesRef = hass?.states || null;
+      this._lastDarkFlag = darkFlag;
+      this._lastLang = lang;
+      this._render();
+    } else if (!this._throttleTimer) {
+      this._throttleTimer = setTimeout(() => {
+        this._throttleTimer = null;
+        if (!this._hass) return;
+        this._lastCalcTs = Date.now();
+        this._lastStatesRef = this._hass?.states || null;
+        this._lastDarkFlag = detectIsDarkMode(this._hass, this) ? "D" : "L";
+        this._lastLang = resolveLang(this._hass, this._config.language);
+        this._render();
+      }, BADGE_THROTTLE_MS - elapsed);
+    }
   }
 
   _render() {
@@ -3435,9 +3675,12 @@ class BatteryManagerBadge extends HTMLElement {
     const mode = this._config.badge_mode || "smart";
 
     if (mode === "problems" && summary.totalProblems === 0) {
+      this.hidden = true;
       this.style.display = "none";
+      this._lastSig = "hidden";
       return;
     }
+    if (this.hidden) this.hidden = false;
     this.style.display = "inline-block";
 
     const preset = this._config.theme_preset || "prism_auto";
@@ -3474,6 +3717,7 @@ class BatteryManagerBadge extends HTMLElement {
     const targetEntity = summary.items[0]?.entity_id || "";
     this.shadowRoot.innerHTML = `
       <style>
+        :host([hidden]) { display: none !important; }
         .bm-b {
           display: inline-flex; align-items: center; gap: 6px;
           height: 32px; padding: 0 11px; border-radius: 999px;
