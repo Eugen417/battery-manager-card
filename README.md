@@ -2,7 +2,7 @@
 
 <!-- ha-marketplace:exclude-start -->
 <p align="left">
-  <a href="https://hacs.xyz/"><img src="badges/hacs.svg" alt="HACS: DEFAULT" height="28"></a>
+  <a href="https://www.home-assistant.io/integrations/marketplace/"><img src="badges/hacs.svg" alt="MARKETPLACE / HACS: DEFAULT" height="28"></a>
   <a href="https://github.com/Eugen417/battery-manager-card/releases"><img src="badges/release.svg" alt="RELEASE: V2.1.0" height="28"></a>
   <a href="https://www.home-assistant.io/"><img src="badges/home_assistant.svg" alt="HOME ASSISTANT: 2026.9+" height="28"></a>
   <a href="https://github.com/andrew-codechimp/HA-Battery-Notes"><img src="badges/battery_notes.svg" alt="BATTERY NOTES: V3.9+" height="28"></a>
@@ -63,7 +63,7 @@
 2. **`custom:battery-manager-badge`** — компактная капсула-бейдж (`32 px`) для шапки дашборда.
 
 ### ✨ Ключевые возможности `v2.1`
-* 📦 **В официальном каталоге HACS Default / HA Marketplace**: устанавливается в 1 клик прямо из стандартного магазина HACS (раздел *Фронтенд / Dashboard → Battery Manager Card*) без добавления пользовательского репозитория, а карточка и мини-бейдж сразу доступны в визуальном списке карточек Lovelace.
+* 📦 **Встроена в Маркетплейс Home Assistant**: откройте **Настройки → Маркетплейс**, найдите в поиске **Battery Manager Card**, откройте её и нажмите **Установить** — карточка и мини-бейдж сразу появятся в визуальном списке карточек панели управления.
 * 🪗 **Гибкие режимы отображения (`middle` / `compact` / `smart` / `expanded`)**:
   * **Стандартный (`middle`, по умолчанию):** компактная сводка с кольцом состояния, вкладкой **«Внимание»** и группировкой **«Статус»**, свёрнутые списки устройств и поиск по кнопке `🔍`.
   * **Компактная строка (`compact`):** карточка сложена в одну узкую полоску с индикатором заряда и сводкой; раскрывается по клику.
@@ -91,9 +91,9 @@
 ### ⚠️ Важно при обновлении со старых версий (`v1.x` → `v2.x`)
 Чтобы браузер и мобильное приложение не подгружали старый закэшированный скрипт:
 1. Откройте **Настройки → Панели управления → ⋮ (Три точки) → Ресурсы**:
-   * **Если обновляете через HACS:** удалите старые ручные записи вида `/local/community/battery-manager-card/battery-manager-card.js?v=...` или `/local/battery_manager_card/...` — оставьте только управляемый HACS ресурс `/hacsfiles/battery-manager-card/battery-manager-card.js?hacstag=...` (если его нет, нажмите в HACS **«Повторно загрузить» / Redownload**).
-   * **Если заменяете файл `.js` вручную** в `/config/www/community/battery-manager-card/`: удалите старый ресурс и добавьте заново тип **«Модуль JavaScript»** с новым параметром версии, например:
-     `/local/community/battery-manager-card/battery-manager-card.js?v=2.1.0`
+   * **Если карточка установлена через Маркетплейс:** удалите старые ручные дубли вида `/local/battery_manager_card/...` или старые ручные записи с приписанным `?v=1.x` — оставьте только один управляемый Маркетплейсом ресурс (при необходимости откройте карточку в **Настройки → Маркетплейс** и переустановите её).
+   * **Если заменяете файл `.js` вручную** в `/config/www/`: обновите параметр версии в ресурсе типа **«Модуль JavaScript»**, например:
+     `/local/battery-manager-card.js?v=2.1.0`
 2. **Очистите кэш фронтенда:**
    * В браузере нажмите **`Ctrl + F5`** (Windows/Linux) или **`Cmd + Shift + R`** (macOS).
    * В мобильном приложении **Home Assistant Companion**: **Настройки → Приложение-компаньон → Отладка → Сбросить кэш фронтенда** (*Reset frontend cache*).
@@ -110,11 +110,11 @@
    /local/nl.json
    ```
    *(Если вы редактируете файл и хотите сразу сбросить кэш браузера, добавьте версию: `/local/nl.json?v=2` — все непереведённые ключи автоматически возьмутся из английского).*
-4. **Хотите, чтобы ваш язык появился в карточке у всех пользователей HACS?** Просто прикрепите готовый `<код_языка>.json` в [Issues на GitHub](https://github.com/Eugen417/battery-manager-card/issues) — мы включим его в следующий релиз!
+4. **Хотите, чтобы ваш язык появился в карточке у всех пользователей Маркетплейса?** Просто прикрепите готовый `<код_языка>.json` в [Issues на GitHub](https://github.com/Eugen417/battery-manager-card/issues) — мы включим его в следующий релиз!
 
 
 <!-- ha-marketplace:exclude-start -->
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Eugen417&repository=battery-manager-card&category=plugin)
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Eugen417&repository=battery-manager-card&category=plugin)
 <!-- ha-marketplace:exclude-end -->
 
 ---
@@ -128,7 +128,7 @@ Registers two Lovelace elements in a single zero-dependency module:
 2. **`custom:battery-manager-badge`** — Compact `32 px` header pill badge.
 
 ### ✨ Highlights in `v2.1`
-* 📦 **Official HACS Default & HA Marketplace**: Available out of the box in HACS (*Dashboard → Battery Manager Card*) without adding a custom repository, with native Lovelace card-picker & badge-picker previews.
+* 📦 **Available in Home Assistant Marketplace**: Open **Settings → Marketplace**, search for **Battery Manager Card**, open it, and click **Install** — both the card and header badge appear immediately in the dashboard picker.
 * 🪗 **Flexible Display Modes (`compact` / `middle` / `smart` / `expanded`)**: Defaults to **Standard** (`Attention` tab + `Status` grouping, collapsible search `🔍`, and collapsed groups) or folds into a compact 1-row strip.
 * 🔮 **Battery Replacement Forecast (ETA)**: Calculates daily drain rate, remaining days to threshold, predicted replacement dates, and a **30-day shopping forecast**.
 * 🎨 **6 Built-in Themes**: **`auto`** (follows Home Assistant Light/Dark), **`light`**, **`pearl`** (white pearl with gold rim & blue glass controls), **`dark`** (dark glass), **`milky_way`**, and **`matte`** (no blur, ideal for wall tablets).
@@ -142,11 +142,11 @@ Registers two Lovelace elements in a single zero-dependency module:
 <!-- ha-marketplace:exclude-start -->
 ### ⚠️ Important Upgrade Notice (`v1.x` → `v2.x`: Resources & Cache)
 1. Go to **Settings → Dashboards → ⋮ → Resources**:
-   * **HACS users:** delete any legacy manual entries like `/local/community/battery-manager-card/battery-manager-card.js?v=...` so only `/hacsfiles/battery-manager-card/battery-manager-card.js?hacstag=...` remains (use **Redownload** in HACS if needed).
-   * **Manual install users:** remove the old resource and re-add **JavaScript Module** with a new cache-busting query string: `/local/community/battery-manager-card/battery-manager-card.js?v=2.1.0`.
+   * **Marketplace users:** remove any legacy manual duplicates such as `/local/battery_manager_card/...` or manual entries with a hardcoded `?v=1.x` query string so only the single Marketplace-managed resource remains.
+   * **Manual install users:** update your **JavaScript Module** resource with a new cache-busting query string, e.g. `/local/battery-manager-card.js?v=2.1.0`.
 2. **Clear frontend cache:** press **`Ctrl + F5`** / **`Cmd + Shift + R`** in your browser, and in the **Home Assistant Companion App** open **Settings → Companion App → Debugging → Reset frontend cache**.
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Eugen417&repository=battery-manager-card&category=plugin)
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Eugen417&repository=battery-manager-card&category=plugin)
 <!-- ha-marketplace:exclude-end -->
 
 ### 🌍 Use or Test Your Own Language in Home Assistant (e.g. `nl.json`)
@@ -160,7 +160,7 @@ Want to use or test a new translation right inside your Home Assistant **without
    /local/nl.json
    ```
    *(Tip: use `/local/nl.json?v=2` after edits to bypass browser cache; any missing keys safely fall back to English).*
-4. **Share it with the community:** attach your `<lang>.json` file to a [GitHub Issue](https://github.com/Eugen417/battery-manager-card/issues) or Pull Request, and we will bundle it into the next HACS release!
+4. **Share it with the community:** attach your `<lang>.json` file to a [GitHub Issue](https://github.com/Eugen417/battery-manager-card/issues) or Pull Request, and we will bundle it into the next Marketplace release!
 
 ### 🧩 YAML Examples
 
@@ -195,7 +195,7 @@ Kompakte Batterie-Monitor- und Prognose-Karte für **Home Assistant 2026.9+**, o
 * **6 Kartendesigns**: **`auto`** (Auto Hell/Dunkel), **`light`** (Hell), **`pearl`** (Weißes Perlmutt), **`dark`** (Dunkles Glas), **`milky_way`** (Milchstraße) und **`matte`** (Matt ohne Unschärfe).
 * **1-Klick HA-Einkaufsliste (`todo.*`)**: Einwegbatterien direkt auf die Home-Assistant-Einkaufsliste setzen oder in die Zwischenablage kopieren.
 <!-- ha-marketplace:exclude-start -->
-* **⚠️ Wichtig beim Update von `v1.x`**: Entfernen Sie unter *Einstellungen → Dashboards → Ressourcen* alte manuelle `/local/...`-Einträge (bei HACS nur `/hacsfiles/...` behalten, bei manueller Installation neu als JavaScript-Modul mit `?v=2.1.0` anlegen) und leeren Sie den Browser-/Companion-App-Cache (`Strg + F5` / *Frontend-Cache zurücksetzen*).
+* **⚠️ Wichtig beim Update von `v1.x`**: Entfernen Sie unter *Einstellungen → Dashboards → Ressourcen* alte manuelle Duplikate wie `/local/battery_manager_card/...` (bei Marketplace-Installation nur die vom Marketplace verwaltete Ressource behalten; bei manueller Installation das JS-Modul mit `?v=2.1.0` aktualisieren) und leeren Sie den Browser-/Companion-App-Cache (`Strg + F5` / *Frontend-Cache zurücksetzen*).
 <!-- ha-marketplace:exclude-end -->
 
 ---
@@ -209,7 +209,7 @@ Tarjeta compacta de control y pronóstico de baterías para **Home Assistant 202
 * **6 temas**: **`auto`** (Auto Claro/Oscuro), **`light`** (Claro), **`pearl`** (Nácar blanco), **`dark`** (Cristal oscuro), **`milky_way`** (Vía Láctea) y **`matte`** (Mate).
 * **Lista de compras HA (`todo.*`)**: Envía pilas desechables en 1 clic a tu lista de compras de Home Assistant o al portapapeles.
 <!-- ha-marketplace:exclude-start -->
-* **⚠️ Importante al actualizar desde `v1.x`**: Elimine en *Ajustes → Paneles → Recursos* las rutas antiguas `/local/...` (deje `/hacsfiles/...` en HACS o vuelva a añadir el módulo JS con `?v=2.1.0` en instalación manual) y limpie la caché del navegador (`Ctrl + F5`) y de la app Companion.
+* **⚠️ Importante al actualizar desde `v1.x`**: Elimine en *Ajustes → Paneles → Recursos* los duplicados manuales antiguos como `/local/battery_manager_card/...` (conserve solo el recurso gestionado por Marketplace o actualice el módulo JS con `?v=2.1.0` en instalación manual) y limpie la caché del navegador (`Ctrl + F5`) y de la app Companion.
 <!-- ha-marketplace:exclude-end -->
 
 ---
@@ -223,7 +223,7 @@ Carte compacte de suivi et de prévision des batteries pour **Home Assistant 202
 * **6 thèmes** : **`auto`** (Auto Clair/Sombre), **`light`** (Clair), **`pearl`** (Nacre blanche), **`dark`** (Verre sombre), **`milky_way`** (Voie Lactée) et **`matte`** (Mat sans flou).
 * **Liste d'achats HA (`todo.*`)** : Ajoutez les piles jetables en 1 clic à votre liste d'achats Home Assistant ou copiez-les dans le presse-papiers.
 <!-- ha-marketplace:exclude-start -->
-* **⚠️ Important lors de la mise à jour depuis `v1.x`** : Supprimez dans *Paramètres → Tableaux de bord → Ressources* l'ancienne ressource `/local/...` (gardez `/hacsfiles/...` avec HACS ou recréez le module JS avec `?v=2.1.0` en manuel) et videz le cache (`Ctrl + F5` / *Réinitialiser le cache frontend* dans Companion).
+* **⚠️ Important lors de la mise à jour depuis `v1.x`** : Supprimez dans *Paramètres → Tableaux de bord → Ressources* les anciens doublons manuels `/local/battery_manager_card/...` (gardez uniquement la ressource gérée par le Marketplace ou mettez à jour le module JS avec `?v=2.1.0` en manuel) et videz le cache (`Ctrl + F5` / *Réinitialiser le cache frontend* dans Companion).
 <!-- ha-marketplace:exclude-end -->
 
 
