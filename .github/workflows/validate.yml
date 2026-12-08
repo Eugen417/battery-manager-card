@@ -5,11 +5,15 @@ on:
     branches:
       - main
       - master
+      - dev
   pull_request:
     branches:
       - main
       - master
+      - dev
   workflow_dispatch:
+
+permissions: {}
 
 jobs:
   forgejo-validate:
@@ -29,32 +33,18 @@ jobs:
           git fetch --depth=1 origin "${GITHUB_SHA}"
           git checkout -f FETCH_HEAD
 
-      - name: Check JS Syntax, hacs.json & 5-Language i18n Parity
+      - name: Check JS Syntax, hacs.json, Locales & Unit Tests
         run: |
           node --check battery-manager-card.js
+          node --check scripts/sync-locales.mjs
+          node --check tests/battery-manager-card.test.mjs
+          node scripts/sync-locales.mjs --check
+          node tests/battery-manager-card.test.mjs
           node -e '
             const fs = require("fs");
-            const vm = require("vm");
             const assert = require("assert");
             const hacs = JSON.parse(fs.readFileSync("hacs.json", "utf8"));
             assert.strictEqual(hacs.filename, "battery-manager-card.js");
-            const ctx = {
-              console: { info: () => {} },
-              HTMLElement: class {},
-              customElements: { get: () => null, define: () => {} },
-              window: { customCards: [], customBadges: [] },
-              navigator: { language: "en" },
-              document: { querySelector: () => null }
-            };
-            vm.createContext(ctx);
-            vm.runInContext(fs.readFileSync("battery-manager-card.js", "utf8") + "\n;globalThis.__I18N = I18N;", ctx);
-            const langs = Object.keys(ctx.__I18N);
-            assert.deepStrictEqual(langs, ["ru", "en", "de", "es", "fr"]);
-            const base = Object.keys(ctx.__I18N.ru).sort();
-            for (const l of langs) {
-              assert.deepStrictEqual(Object.keys(ctx.__I18N[l]).sort(), base, "Mismatch in " + l);
-            }
-            console.log("Validated OK:", langs.join(","), base.length, "keys");
           '
 
   js-validate:
@@ -63,9 +53,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check JS Syntax & hacs.json
+      - name: Check JS Syntax, hacs.json, Locales & Unit Tests
         run: |
           node --check battery-manager-card.js
+          node --check scripts/sync-locales.mjs
+          node --check tests/battery-manager-card.test.mjs
+          node scripts/sync-locales.mjs --check
+          node tests/battery-manager-card.test.mjs
           node -e 'JSON.parse(require("fs").readFileSync("hacs.json", "utf8"))'
 
   hacs:
@@ -77,3 +71,4 @@ jobs:
       - uses: hacs/action@main
         with:
           category: plugin
+
